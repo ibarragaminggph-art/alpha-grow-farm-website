@@ -1,0 +1,3191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Growtopia Farmable Price Calculator, Estimator &amp; Inventory Manager</title>
+  <style>
+    :root {
+      --sky-top: #2679d9;
+      --sky-mid: #4ba3f7;
+      --sky-bot: #9ad4ff;
+      --panel-bg: rgba(15, 22, 34, 0.90);
+      --panel-bg-solid: #111824;
+      --panel-card: rgba(23, 33, 50, 0.94);
+      --panel-hover: rgba(33, 47, 70, 0.98);
+      --border-gold: #f5b935;
+      --border-emerald: #2fd67b;
+      --border-cyan: #22d3ee;
+      --border-subtle: rgba(255, 255, 255, 0.14);
+      --text-main: #f3f7ff;
+      --text-muted: #9eb1cc;
+      --text-gold: #ffd464;
+      --text-emerald: #52f29b;
+      --text-cyan: #67e8f9;
+      --text-danger: #ff6b6b;
+      --danger-bg: rgba(220, 38, 38, 0.18);
+      --font-pixel: "Courier New", Courier, monospace;
+      --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --shadow-pixel: 0 4px 0 rgba(0, 0, 0, 0.45), 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      color: var(--text-main);
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-bot) 100%);
+      background-attachment: fixed;
+      position: relative;
+      overflow-x: hidden;
+      padding-bottom: 84px;
+    }
+
+    /* Pixel Sky Background & Clouds */
+    .sky-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .sun-pixel {
+      position: absolute;
+      top: 44px;
+      right: 8%;
+      width: 72px;
+      height: 72px;
+      background: #ffe969;
+      box-shadow:
+        0 0 0 8px rgba(255, 233, 105, 0.35),
+        0 0 0 16px rgba(255, 233, 105, 0.16),
+        inset -8px -8px 0 #f6c431;
+    }
+
+    .pixel-cloud {
+      position: absolute;
+      background: #ffffff;
+      box-shadow: inset 0 -6px 0 #dceeff, 0 4px 0 rgba(18, 69, 130, 0.18);
+      opacity: 0.9;
+      animation: driftCloud linear infinite;
+    }
+
+    .pixel-cloud::before,
+    .pixel-cloud::after {
+      content: "";
+      position: absolute;
+      background: #ffffff;
+    }
+
+    .cloud-1 {
+      top: 75px;
+      left: -180px;
+      width: 130px;
+      height: 32px;
+      animation-duration: 58s;
+    }
+    .cloud-1::before {
+      width: 68px;
+      height: 22px;
+      top: -18px;
+      left: 20px;
+    }
+    .cloud-1::after {
+      width: 44px;
+      height: 14px;
+      top: -10px;
+      left: 76px;
+    }
+
+    .cloud-2 {
+      top: 170px;
+      left: -240px;
+      width: 165px;
+      height: 36px;
+      opacity: 0.78;
+      animation-duration: 78s;
+      animation-delay: -22s;
+    }
+    .cloud-2::before {
+      width: 80px;
+      height: 24px;
+      top: -20px;
+      left: 34px;
+    }
+    .cloud-2::after {
+      width: 52px;
+      height: 16px;
+      top: -12px;
+      left: 98px;
+    }
+
+    .cloud-3 {
+      top: 310px;
+      left: -200px;
+      width: 112px;
+      height: 26px;
+      opacity: 0.65;
+      animation-duration: 66s;
+      animation-delay: -40s;
+    }
+    .cloud-3::before {
+      width: 54px;
+      height: 18px;
+      top: -14px;
+      left: 26px;
+    }
+
+    @keyframes driftCloud {
+      from { transform: translateX(-220px); }
+      to { transform: translateX(calc(100vw + 260px)); }
+    }
+
+    /* Pixel Grass & Dirt Footer Border */
+    .ground-border {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      z-index: 20;
+      pointer-events: none;
+      background-color: #6e4423;
+      background-image:
+        linear-gradient(90deg, rgba(0, 0, 0, 0.14) 50%, transparent 50%),
+        linear-gradient(rgba(0, 0, 0, 0.14) 50%, transparent 50%),
+        radial-gradient(#4a2c14 18%, transparent 19%),
+        radial-gradient(#8a5830 16%, transparent 17%);
+      background-size: 32px 32px, 32px 32px, 24px 24px, 30px 30px;
+      background-position: 0 12px, 16px 28px, 6px 18px, 18px 26px;
+      border-top: 12px solid #48b836;
+      box-shadow:
+        inset 0 4px 0 #70e052,
+        inset 0 -4px 0 #482b15,
+        0 -4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Pre-Hub Login Gate Screen */
+    .gate-screen {
+      position: relative;
+      z-index: 10;
+      min-height: calc(100vh - 56px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .gate-screen.active {
+      display: flex;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 440px;
+      padding: 26px 24px;
+      background: var(--panel-bg);
+      border: 3px solid var(--border-gold);
+      box-shadow:
+        inset 0 0 0 2px rgba(255, 212, 100, 0.16),
+        0 18px 48px rgba(0, 0, 0, 0.55);
+      border-radius: 8px;
+      backdrop-filter: blur(10px);
+    }
+
+    .gate-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .gate-header .brand-icon {
+      margin: 0 auto 12px;
+    }
+
+    .gate-header h1 {
+      font-family: var(--font-pixel);
+      font-size: 1.32rem;
+      color: var(--text-gold);
+      text-shadow: 2px 2px 0 #000;
+      letter-spacing: 0.4px;
+    }
+
+    .gate-header p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    .gate-clock {
+      text-align: center;
+      background: rgba(8, 13, 22, 0.85);
+      border: 1px solid #354c70;
+      border-radius: 5px;
+      padding: 8px 10px;
+      margin-bottom: 16px;
+      font-size: 0.78rem;
+      color: var(--text-cyan);
+    }
+
+    .gate-clock strong {
+      display: block;
+      font-family: var(--font-pixel);
+      font-size: 0.98rem;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    /* Main Hub Wrapper */
+    .app-wrapper {
+      position: relative;
+      z-index: 5;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 18px 18px 28px;
+      display: none;
+    }
+
+    .app-wrapper.unlocked {
+      display: block;
+    }
+
+    /* Pixel Panel Styling */
+    .gt-panel {
+      background: var(--panel-bg);
+      border: 2px solid var(--border-gold);
+      box-shadow:
+        inset 0 0 0 2px rgba(255, 212, 100, 0.15),
+        var(--shadow-pixel);
+      border-radius: 6px;
+      backdrop-filter: blur(8px);
+    }
+
+    .gt-panel-emerald {
+      border-color: var(--border-emerald);
+      box-shadow:
+        inset 0 0 0 2px rgba(47, 214, 123, 0.15),
+        var(--shadow-pixel);
+    }
+
+    /* Header */
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 20px;
+      margin-bottom: 14px;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(180deg, #ffe270 0%, #e09b19 100%);
+      border: 3px solid #6b4304;
+      box-shadow: inset 3px 3px 0 rgba(255, 255, 255, 0.55), 0 3px 0 rgba(0, 0, 0, 0.45);
+      border-radius: 4px;
+    }
+
+    .brand-title h1 {
+      font-family: var(--font-pixel);
+      font-size: 1.38rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: var(--text-gold);
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .brand-title p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .creator-credit {
+      display: inline-block;
+      margin-top: 4px;
+      font-family: var(--font-pixel);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-emerald);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .live-clock-box {
+      background: rgba(8, 13, 22, 0.88);
+      border: 2px solid #3c5478;
+      padding: 8px 14px;
+      border-radius: 5px;
+      text-align: right;
+      min-width: 225px;
+    }
+
+    .clock-date {
+      font-size: 0.78rem;
+      color: var(--text-cyan);
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .clock-time {
+      font-family: var(--font-pixel);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    .admin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(47, 214, 123, 0.16);
+      border: 2px solid var(--border-emerald);
+      color: var(--text-emerald);
+      font-family: var(--font-pixel);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      background: var(--border-emerald);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--border-emerald);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    /* Navigation Tabs Bar */
+    .nav-tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+    }
+
+    .nav-tab-btn {
+      font-family: var(--font-pixel);
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 5px;
+      border: 2px solid #354c70;
+      background: rgba(11, 17, 28, 0.85);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-tab-btn:hover {
+      color: #ffffff;
+      border-color: var(--border-gold);
+    }
+
+    .nav-tab-btn.active {
+      background: linear-gradient(180deg, #ffd154 0%, #e09a19 100%);
+      color: #1c1200;
+      border-color: #7c5003;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 3px 0 #5e3c02;
+    }
+
+    .tab-view {
+      display: none;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: var(--font-ui);
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 5px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, filter 0.15s ease, background 0.15s ease;
+      text-decoration: none;
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #ffd154 0%, #e09a19 100%);
+      color: #1c1200;
+      border-color: #7c5003;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 3px 0 #5e3c02;
+    }
+
+    .btn-emerald {
+      background: linear-gradient(180deg, #42e88c 0%, #1da85c 100%);
+      color: #052412;
+      border-color: #0e5c31;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), 0 3px 0 #0b4726;
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #4cb4ff 0%, #2279cc 100%);
+      color: #ffffff;
+      border-color: #114375;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 3px 0 #0c3157;
+    }
+
+    .btn-dark {
+      background: #1e2a3f;
+      color: var(--text-main);
+      border-color: #3f5375;
+      box-shadow: 0 3px 0 #0f1622;
+    }
+
+    .btn-danger {
+      background: linear-gradient(180deg, #ff6b6b 0%, #c92a2a 100%);
+      color: #ffffff;
+      border-color: #751313;
+      box-shadow: 0 3px 0 #570d0d;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    /* Admin Control Panel */
+    .admin-panel {
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      background: rgba(12, 24, 22, 0.94);
+    }
+
+    .admin-panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(47, 214, 123, 0.25);
+      margin-bottom: 16px;
+    }
+
+    .admin-panel-header h2 {
+      font-family: var(--font-pixel);
+      font-size: 1.12rem;
+      color: var(--text-emerald);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .admin-actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .admin-subgrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .admin-box {
+      background: rgba(15, 23, 35, 0.88);
+      border: 1px solid rgba(47, 214, 123, 0.3);
+      border-radius: 5px;
+      padding: 14px;
+    }
+
+    .admin-box h3 {
+      font-size: 0.92rem;
+      color: var(--text-gold);
+      margin-bottom: 10px;
+      font-family: var(--font-pixel);
+    }
+
+    .inline-form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .history-log-list {
+      max-height: 145px;
+      overflow-y: auto;
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+
+    .history-entry {
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 3px solid var(--border-gold);
+      padding: 6px 9px;
+      border-radius: 0 4px 4px 0;
+      line-height: 1.35;
+    }
+
+    .history-time {
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      display: block;
+    }
+
+    /* Main Layout Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1060px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Section Headers */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-family: var(--font-pixel);
+      font-size: 1.12rem;
+      color: var(--text-gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Catalog Panel */
+    .catalog-panel {
+      padding: 18px;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 680px) {
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-group label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="password"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      background: #0b111c;
+      border: 2px solid #334766;
+      color: #ffffff;
+      padding: 8px 10px;
+      border-radius: 5px;
+      font-family: var(--font-ui);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--border-gold);
+    }
+
+    .stats-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .stat-pill strong {
+      color: var(--text-main);
+    }
+
+    .stat-pill.alert-pill {
+      border-color: var(--text-danger);
+      background: var(--danger-bg);
+      color: #ffc9c9;
+    }
+
+    /* Category Headers */
+    .category-block {
+      margin-bottom: 22px;
+    }
+
+    .category-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .category-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 5px;
+      margin-bottom: 12px;
+      font-family: var(--font-pixel);
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .cat-mid {
+      background: linear-gradient(90deg, rgba(47, 214, 123, 0.22), rgba(47, 214, 123, 0.04));
+      border-left: 4px solid var(--border-emerald);
+      color: var(--text-emerald);
+    }
+
+    .cat-high {
+      background: linear-gradient(90deg, rgba(245, 185, 53, 0.25), rgba(245, 185, 53, 0.04));
+      border-left: 4px solid var(--border-gold);
+      color: var(--text-gold);
+    }
+
+    /* Items Grid */
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 12px;
+    }
+
+    .item-card {
+      background: var(--panel-card);
+      border: 2px solid #2b3c57;
+      border-radius: 6px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .item-card:hover {
+      background: var(--panel-hover);
+      border-color: #5c7ba8;
+      transform: translateY(-2px);
+    }
+
+    .item-card.selected-item {
+      border-color: var(--border-gold);
+      box-shadow: 0 0 0 2px rgba(245, 185, 53, 0.25);
+    }
+
+    .item-card.low-stock-card {
+      border-color: var(--text-danger);
+      box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.22);
+    }
+
+    .item-top {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .pixel-sprite {
+      width: 42px;
+      height: 42px;
+      border-radius: 5px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.25), inset -2px -2px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .item-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-name {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 0.74rem;
+    }
+
+    .badge {
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-weight: 700;
+      font-family: var(--font-pixel);
+    }
+
+    .badge-rarity {
+      background: rgba(103, 232, 249, 0.14);
+      color: var(--text-cyan);
+      border: 1px solid rgba(103, 232, 249, 0.3);
+    }
+
+    .badge-hits {
+      background: rgba(255, 255, 255, 0.08);
+      color: #d6e2f5;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .badge-low {
+      background: rgba(255, 107, 107, 0.2);
+      color: #ff8787;
+      border: 1px solid var(--text-danger);
+    }
+
+    .rates-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(9, 14, 22, 0.72);
+      padding: 8px 10px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .rate-col span {
+      display: block;
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .rate-col strong {
+      font-family: var(--font-pixel);
+      font-size: 0.88rem;
+      color: var(--text-gold);
+    }
+
+    .rate-col small {
+      display: block;
+      font-size: 0.71rem;
+      color: var(--text-emerald);
+    }
+
+    .stock-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      border-top: 1px dashed rgba(255, 255, 255, 0.12);
+      padding-top: 7px;
+    }
+
+    .stock-footer strong {
+      color: #e4eeff;
+    }
+
+    .stock-footer .low-val {
+      color: var(--text-danger);
+      font-weight: 800;
+    }
+
+    /* Inline Rate & Stock Customizer inside Card */
+    .admin-card-editor {
+      margin-top: 4px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(47, 214, 123, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      cursor: default;
+    }
+
+    .admin-edit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .admin-edit-grid label {
+      font-size: 0.69rem;
+      color: var(--text-emerald);
+      display: block;
+      margin-bottom: 2px;
+      font-weight: 700;
+    }
+
+    .admin-edit-grid input,
+    .admin-edit-grid select {
+      padding: 5px 7px;
+      font-size: 0.8rem;
+    }
+
+    /* Right Column Calculators */
+    .tools-column {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .tool-panel {
+      padding: 18px;
+    }
+
+    .calc-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .calc-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 680px) {
+      .calc-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .calc-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .result-card {
+      margin-top: 12px;
+      background: rgba(8, 13, 22, 0.86);
+      border: 2px solid #354c70;
+      border-radius: 6px;
+      padding: 12px 14px;
+    }
+
+    .result-main {
+      font-family: var(--font-pixel);
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text-gold);
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+
+    .lock-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .lock-chip {
+      font-family: var(--font-pixel);
+      font-size: 0.78rem;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .chip-bgl {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid #38bdf8;
+      color: #7dd3fc;
+    }
+
+    .chip-dl {
+      background: rgba(99, 102, 241, 0.2);
+      border: 1px solid #818cf8;
+      color: #c7d2fe;
+    }
+
+    .chip-wl {
+      background: rgba(250, 204, 21, 0.18);
+      border: 1px solid #facc15;
+      color: #fef08a;
+    }
+
+    .equiv-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 8px;
+    }
+
+    .equiv-row div strong {
+      display: block;
+      color: var(--text-main);
+      font-size: 0.83rem;
+    }
+
+    /* Trade Board Box */
+    .trade-board-box {
+      margin-top: 16px;
+      background: rgba(8, 13, 22, 0.85);
+      border: 2px solid #354c70;
+      border-radius: 6px;
+      padding: 14px;
+    }
+
+    .trade-board-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .trade-textarea {
+      font-family: var(--font-pixel);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      min-height: 125px;
+      resize: vertical;
+      color: #e6f4ff;
+    }
+
+    /* POS & Sales Ledger Layout */
+    .pos-layout-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1.25fr;
+      gap: 18px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 1060px) {
+      .pos-layout-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pos-panel {
+      padding: 18px;
+    }
+
+    .kpi-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: rgba(8, 13, 22, 0.9);
+      border: 2px solid #334766;
+      border-radius: 6px;
+      padding: 14px;
+    }
+
+    .kpi-card.kpi-gold {
+      border-color: var(--border-gold);
+    }
+
+    .kpi-card.kpi-emerald {
+      border-color: var(--border-emerald);
+    }
+
+    .kpi-card.kpi-cyan {
+      border-color: var(--border-cyan);
+    }
+
+    .kpi-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .kpi-val {
+      font-family: var(--font-pixel);
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-top: 5px;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Sales Graph Canvas Wrapper */
+    .chart-card {
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .granularity-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .gran-btn {
+      font-family: var(--font-pixel);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 4px;
+      border: 1px solid #3f5375;
+      background: #141e30;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .gran-btn.active {
+      background: var(--border-cyan);
+      color: #061826;
+      border-color: var(--border-cyan);
+    }
+
+    .chart-canvas-wrap {
+      background: rgba(7, 11, 19, 0.92);
+      border: 2px solid #2b3c57;
+      border-radius: 6px;
+      padding: 12px;
+      position: relative;
+    }
+
+    canvas#salesChartCanvas {
+      width: 100%;
+      height: 290px;
+      display: block;
+    }
+
+    /* Sales Records Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+      background: rgba(8, 13, 22, 0.85);
+    }
+
+    table.sales-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      min-width: 780px;
+    }
+
+    table.sales-table th {
+      background: rgba(245, 185, 53, 0.14);
+      color: var(--text-gold);
+      font-family: var(--font-pixel);
+      font-size: 0.76rem;
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 2px solid rgba(245, 185, 53, 0.35);
+      white-space: nowrap;
+    }
+
+    table.sales-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      vertical-align: middle;
+    }
+
+    table.sales-table tr:hover td {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    input[type="range"] {
+      accent-color: var(--border-gold);
+      cursor: pointer;
+    }
+
+    .profit-pos {
+      color: var(--text-emerald) !important;
+    }
+
+    .profit-neg {
+      color: var(--text-danger) !important;
+    }
+
+    .login-error {
+      background: var(--danger-bg);
+      border: 1px solid var(--text-danger);
+      color: #ffc9c9;
+      padding: 8px 10px;
+      border-radius: 4px;
+      font-size: 0.82rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .login-error.visible {
+      display: block;
+    }
+
+    /* Footer Credit Bar */
+    .hub-footer {
+      margin-top: 20px;
+      padding: 12px 18px;
+      text-align: center;
+      font-family: var(--font-pixel);
+      font-size: 0.86rem;
+      color: var(--text-gold);
+    }
+
+    /* Toast Notifications */
+    .toast-container {
+      position: fixed;
+      bottom: 58px;
+      right: 18px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: #101928;
+      border: 2px solid var(--border-emerald);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      animation: slideInToast 0.2s ease-out;
+    }
+
+    .toast.toast-warn {
+      border-color: var(--border-gold);
+    }
+
+    .toast.toast-err {
+      border-color: var(--text-danger);
+    }
+
+    @keyframes slideInToast {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-muted);
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 6px;
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+    }
+
+    .helper-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Offline Pixel Sky Background -->
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="sun-pixel"></div>
+    <div class="pixel-cloud cloud-1"></div>
+    <div class="pixel-cloud cloud-2"></div>
+    <div class="pixel-cloud cloud-3"></div>
+  </div>
+
+  <!-- Pixel Grass & Dirt Footer Border -->
+  <div class="ground-border" aria-hidden="true"></div>
+
+  <!-- Pre-Entry Login Gate -->
+  <section class="gate-screen" id="loginGateScreen" aria-label="Admin Login Required">
+    <div class="gate-card">
+      <div class="gate-header">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="5" y="1" width="6" height="2" fill="#d9e6f2"/>
+            <rect x="4" y="3" width="2" height="4" fill="#b8cce0"/>
+            <rect x="10" y="3" width="2" height="4" fill="#b8cce0"/>
+            <rect x="3" y="7" width="10" height="8" fill="#ffd43b"/>
+            <rect x="4" y="8" width="8" height="6" fill="#fcc419"/>
+            <rect x="7" y="9" width="2" height="3" fill="#5c3c00"/>
+            <rect x="3" y="14" width="10" height="1" fill="#b57c00"/>
+          </svg>
+        </div>
+        <h1>GROWTOPIA FARMABLE HUB</h1>
+        <p>Sign in with your Admin credentials to access the hub, custom rates &amp; POS ledger.</p>
+        <div class="creator-credit">Made by: AlphaIbarra</div>
+      </div>
+
+      <div class="gate-clock" aria-live="polite">
+        <span id="gateDate">Loading date...</span>
+        <strong id="gateTime">--:--:-- --</strong>
+      </div>
+
+      <div class="login-error" id="gateErrorMsg"></div>
+
+      <form id="gateLoginForm" autocomplete="off">
+        <div class="field-group" style="margin-bottom: 12px;">
+          <label for="gateUsername">Username</label>
+          <input type="text" id="gateUsername" placeholder="Enter username" required />
+        </div>
+        <div class="field-group" style="margin-bottom: 16px;">
+          <label for="gatePassword">Password</label>
+          <input type="password" id="gatePassword" placeholder="Enter password" required />
+        </div>
+        <button type="submit" class="btn btn-gold" id="gateSubmitBtn" style="width: 100%;">
+          Login to Growtopia Farmable Hub
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main Hub -->
+  <div class="app-wrapper" id="mainHubWrapper">
+    <!-- Top Header -->
+    <header class="gt-panel top-header">
+      <div class="brand-area">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="5" y="1" width="6" height="2" fill="#d9e6f2"/>
+            <rect x="4" y="3" width="2" height="4" fill="#b8cce0"/>
+            <rect x="10" y="3" width="2" height="4" fill="#b8cce0"/>
+            <rect x="3" y="7" width="10" height="8" fill="#ffd43b"/>
+            <rect x="4" y="8" width="8" height="6" fill="#fcc419"/>
+            <rect x="7" y="9" width="2" height="3" fill="#5c3c00"/>
+            <rect x="3" y="14" width="10" height="1" fill="#b57c00"/>
+          </svg>
+        </div>
+        <div class="brand-title">
+          <h1>GROWTOPIA FARMABLE HUB</h1>
+          <p>Live Market Rates, Lock Calculator, Farming Profit Estimator &amp; Farmable POS</p>
+          <span class="creator-credit">Made by: AlphaIbarra</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="live-clock-box" aria-live="polite">
+          <div class="clock-date" id="liveDate">Loading date...</div>
+          <div class="clock-time" id="liveTime">--:--:-- --</div>
+        </div>
+
+        <div class="admin-badge" id="adminBadge">
+          <span class="pulse-dot"></span>
+          <span>Admin Mode Active</span>
+        </div>
+
+        <button type="button" class="btn btn-danger" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="gt-panel nav-tabs-bar" aria-label="Main Hub Sections">
+      <button type="button" class="nav-tab-btn active" data-tab="hubTab">
+        Farmables &amp; Calculators
+      </button>
+      <button type="button" class="nav-tab-btn" data-tab="posTab">
+        Farmable POS &amp; Sales Records
+      </button>
+    </nav>
+
+    <!-- =======================================================================
+         TAB 1: FARMABLES, ADMIN PANEL & CALCULATORS
+    ======================================================================== -->
+    <div class="tab-view active" id="hubTab">
+      <!-- Admin Control Panel -->
+      <section class="gt-panel gt-panel-emerald admin-panel" id="adminControlPanel" aria-label="Admin Control Panel">
+        <div class="admin-panel-header">
+          <h2>
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges">
+              <rect x="2" y="2" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"/>
+              <rect x="5" y="5" width="6" height="6"/>
+            </svg>
+            ADMIN CONTROL PANEL &amp; CUSTOM RATE MANAGER
+          </h2>
+          <div class="admin-actions-bar">
+            <button type="button" class="btn btn-emerald btn-sm" id="saveAllBtn">Save All to Local Storage</button>
+            <button type="button" class="btn btn-blue btn-sm" id="exportBackupBtn">Export Backup (.json)</button>
+            <button type="button" class="btn btn-dark btn-sm" id="importBackupBtn">Import Backup (.json)</button>
+            <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+            <button type="button" class="btn btn-danger btn-sm" id="resetDefaultsBtn">Reset to Defaults</button>
+          </div>
+        </div>
+
+        <div class="admin-subgrid">
+          <div class="admin-box">
+            <h3>Low-Stock Alert &amp; Admin Password</h3>
+            <div class="inline-form-row" style="margin-bottom: 10px;">
+              <div class="field-group" style="flex: 1; min-width: 140px;">
+                <label for="lowStockThresholdInput">Low-Stock Threshold (Units)</label>
+                <input type="number" id="lowStockThresholdInput" min="0" step="1" value="200" />
+              </div>
+              <button type="button" class="btn btn-emerald btn-sm" id="updateThresholdBtn">Apply Threshold</button>
+            </div>
+
+            <div class="inline-form-row">
+              <div class="field-group" style="flex: 1; min-width: 160px;">
+                <label for="newAdminPasswordInput">New Admin Password</label>
+                <input type="password" id="newAdminPasswordInput" placeholder="Min 6 characters" />
+              </div>
+              <button type="button" class="btn btn-gold btn-sm" id="changePasswordBtn">Update Password</button>
+            </div>
+            <p class="helper-text">Login session, custom rates, and POS sales records persist across browser refreshes.</p>
+          </div>
+
+          <div class="admin-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <h3 style="margin-bottom:0;">Price &amp; Stock Change History</h3>
+              <button type="button" class="btn btn-dark btn-sm" id="clearHistoryBtn" style="padding:3px 8px; font-size:0.72rem;">Clear Log</button>
+            </div>
+            <div class="history-log-list" id="priceHistoryList">
+              <div class="history-entry">No rate modifications recorded yet.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Two-Column Content -->
+      <main class="main-grid">
+        <!-- Left Column: Farmable Catalog & Trade Board -->
+        <section class="gt-panel catalog-panel">
+          <div class="section-header">
+            <h2 class="section-title">FARMABLE DATABASE &amp; CUSTOM RATES</h2>
+            <span class="stat-pill" id="catalogCountPill">Showing 15 / 15 Items</span>
+          </div>
+
+          <!-- Search, Filter, Sort Controls -->
+          <div class="toolbar">
+            <div class="field-group">
+              <label for="searchInput">Search Farmable</label>
+              <input type="text" id="searchInput" placeholder="e.g. Laser Grid, Pepper, Chandelier..." />
+            </div>
+            <div class="field-group">
+              <label for="tierFilterSelect">Rarity Tier</label>
+              <select id="tierFilterSelect">
+                <option value="ALL">All Tiers (Mid &amp; High)</option>
+                <option value="Mid Rarity">Mid Rarity (41 - 55)</option>
+                <option value="High Rarity">High Rarity (68 - 119)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="sortSelect">Sort By</label>
+              <select id="sortSelect">
+                <option value="default">Default (Catalog Order)</option>
+                <option value="rarity-asc">Rarity: Low to High</option>
+                <option value="rarity-desc">Rarity: High to Low</option>
+                <option value="hits-asc">Hits: Low to High</option>
+                <option value="hits-desc">Hits: High to Low</option>
+                <option value="value-desc">Block WL Value: High to Low</option>
+                <option value="value-asc">Block WL Value: Low to High</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Status Strip -->
+          <div class="stats-strip">
+            <div class="pill-group" id="statusPills">
+              <span class="stat-pill">Click any item card to load into <strong>Price Calculator</strong></span>
+            </div>
+          </div>
+
+          <!-- Categorized Farmables Container -->
+          <div id="catalogContainer"></div>
+
+          <!-- Trade Board / Copy Price List Generator -->
+          <div class="trade-board-box">
+            <div class="trade-board-controls">
+              <div>
+                <h3 class="section-title" style="font-size: 0.98rem;">TRADE BOARD / PRICE LIST GENERATOR</h3>
+                <p class="helper-text">Auto-formatted for Growtopia world signs, SB broadcasts, or Discord trading.</p>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <select id="tradeFormatSelect" style="width:auto; padding:6px 10px; font-size:0.8rem;">
+                  <option value="discord">Discord / Full List</option>
+                  <option value="ingame">In-Game Sign / Compact</option>
+                  <option value="instock">In-Stock Items Only</option>
+                </select>
+                <button type="button" class="btn btn-gold btn-sm" id="copyTradeBoardBtn">Copy Trade List</button>
+              </div>
+            </div>
+            <textarea id="tradeBoardOutput" class="trade-textarea" readonly aria-label="Generated Trade Board Text"></textarea>
+          </div>
+        </section>
+
+        <!-- Right Column: Calculators & Estimators -->
+        <aside class="tools-column">
+          <!-- 1. Main Farmable Price Calculator -->
+          <section class="gt-panel tool-panel">
+            <div class="section-header">
+              <h2 class="section-title">1. FARMABLE PRICE CALCULATOR</h2>
+            </div>
+
+            <div class="field-group" style="margin-bottom: 10px;">
+              <label for="calcItemSelect">Select Farmable Item</label>
+              <select id="calcItemSelect"></select>
+            </div>
+
+            <div class="calc-grid-2">
+              <div class="field-group">
+                <label for="calcBlockQty">Block Quantity</label>
+                <input type="number" id="calcBlockQty" min="0" step="1" value="200" />
+              </div>
+              <div class="field-group">
+                <label for="calcSeedQty">Seed Quantity</label>
+                <input type="number" id="calcSeedQty" min="0" step="1" value="0" />
+              </div>
+            </div>
+
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+              <button type="button" class="btn btn-dark btn-sm" data-quick-blocks="200">200 Blocks</button>
+              <button type="button" class="btn btn-dark btn-sm" data-quick-blocks="1000">1,000 Blocks</button>
+              <button type="button" class="btn btn-dark btn-sm" data-quick-blocks="2600">Full Farm (2,600)</button>
+              <button type="button" class="btn btn-dark btn-sm" id="loadStockToCalcBtn">Use Item Stock</button>
+            </div>
+
+            <div class="result-card" id="mainCalcResult">
+              <div class="result-main" id="mainCalcBreakdown">0 WLs</div>
+              <div class="lock-chips" id="mainCalcChips"></div>
+              <div class="equiv-row">
+                <div>Exact WLs<strong id="mainExactWls">0.00</strong></div>
+                <div>Exact DLs<strong id="mainExactDls">0.0000</strong></div>
+                <div>Exact BGLs<strong id="mainExactBgls">0.000000</strong></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Lock Currency Converter -->
+          <section class="gt-panel tool-panel">
+            <div class="section-header">
+              <h2 class="section-title">2. LOCK CURRENCY CONVERTER</h2>
+            </div>
+            <p class="helper-text" style="margin-bottom:10px;">100 WLs = 1 DL &bull; 100 DLs = 1 BGL (10,000 WLs)</p>
+
+            <div class="calc-grid-2">
+              <div class="field-group">
+                <label for="convAmountInput">Amount</label>
+                <input type="number" id="convAmountInput" min="0" step="any" value="12450" />
+              </div>
+              <div class="field-group">
+                <label for="convUnitSelect">Input Unit</label>
+                <select id="convUnitSelect">
+                  <option value="WL">World Locks (WLs)</option>
+                  <option value="DL">Diamond Locks (DLs)</option>
+                  <option value="BGL">Blue Gem Locks (BGLs)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="result-card">
+              <div class="result-main" id="convBreakdown">1 BGL, 24 DLs, 50 WLs</div>
+              <div class="equiv-row">
+                <div>Total WLs<strong id="convTotalWls">12,450</strong></div>
+                <div>Total DLs<strong id="convTotalDls">124.50</strong></div>
+                <div>Total BGLs<strong id="convTotalBgls">1.2450</strong></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. Break-Even & Farming Profit Estimator -->
+          <section class="gt-panel tool-panel">
+            <div class="section-header">
+              <h2 class="section-title">3. BREAK-EVEN &amp; PROFIT ESTIMATOR</h2>
+            </div>
+
+            <div class="calc-grid-2" style="margin-bottom:10px;">
+              <div class="field-group">
+                <label for="profitSeedsInput">Planted Seeds</label>
+                <input type="number" id="profitSeedsInput" min="1" step="1" value="200" />
+              </div>
+              <div class="field-group">
+                <label for="gemsPerWlInput">Gems per 1 WL</label>
+                <input type="number" id="gemsPerWlInput" min="1" step="1" value="2000" />
+              </div>
+            </div>
+
+            <div class="calc-grid-2">
+              <div class="field-group">
+                <label for="avgBlocksPerTreeInput">Avg Blocks / Tree</label>
+                <input type="number" id="avgBlocksPerTreeInput" min="0.1" step="0.1" value="3.5" />
+              </div>
+              <div class="field-group">
+                <label for="seedDropRateInput">Seed Return Rate (%)</label>
+                <input type="number" id="seedDropRateInput" min="0" max="200" step="1" value="106" />
+              </div>
+            </div>
+
+            <div class="result-card">
+              <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:4px;">
+                <span style="color:var(--text-muted);">Seed Batch Cost:</span>
+                <strong id="profitSeedCost">0.00 WLs</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:4px;">
+                <span style="color:var(--text-muted);">Est. Gem Yield (<span id="profitEstGems">0</span> gems):</span>
+                <strong id="profitGemValue" style="color:var(--text-cyan);">0.00 WLs</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:8px;">
+                <span style="color:var(--text-muted);">Est. Seeds Harvested (<span id="profitEstSeeds">0</span>):</span>
+                <strong id="profitSeedReturnValue">0.00 WLs</strong>
+              </div>
+              <div style="border-top:1px solid rgba(255,255,255,0.12); padding-top:8px;">
+                <span style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase;">Estimated Net Profit / Loss</span>
+                <div class="result-main" id="profitNetDisplay" style="margin-bottom:2px;">+0.00 WLs</div>
+                <div class="helper-text" id="profitNetLocks">0 WLs</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. Break-Time & Hit Counter -->
+          <section class="gt-panel tool-panel">
+            <div class="section-header">
+              <h2 class="section-title">4. BREAK-TIME &amp; HIT COUNTER</h2>
+            </div>
+
+            <div class="calc-grid-2" style="margin-bottom:10px;">
+              <div class="field-group">
+                <label for="breakBlocksInput">Blocks to Break</label>
+                <input type="number" id="breakBlocksInput" min="1" step="1" value="700" />
+              </div>
+              <div class="field-group">
+                <label for="hitsPerSecInput">Hits / Second (<span id="hitsPerSecLabel">4.5</span>)</label>
+                <input type="number" id="hitsPerSecInput" min="0.5" max="20" step="0.5" value="4.5" />
+              </div>
+            </div>
+
+            <input type="range" id="hitsPerSecSlider" min="0.5" max="15" step="0.5" value="4.5" style="width:100%; margin-bottom:6px;" />
+            <p class="helper-text" id="breakItemInfo">Using selected item hit count.</p>
+
+            <div class="result-card">
+              <div class="equiv-row" style="border-top:none; padding-top:0; grid-template-columns: 1fr 1fr;">
+                <div>Total Hits Needed<strong id="totalHitsOutput" style="font-size:1.05rem; color:var(--text-gold);">0</strong></div>
+                <div>Estimated Break Time<strong id="totalTimeOutput" style="font-size:1.05rem; color:var(--text-emerald);">0s</strong></div>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <!-- =======================================================================
+         TAB 2: FARMABLE POS, SEED COST, PROFIT & SALES RECORDS
+    ======================================================================== -->
+    <section class="tab-view" id="posTab" aria-label="Farmable POS and Sales Records">
+      <!-- Financial Summary KPI Cards -->
+      <div class="kpi-grid-4">
+        <div class="kpi-card kpi-gold">
+          <div class="kpi-label">Total Sales Earned</div>
+          <div class="kpi-val" id="kpiTotalSalesWls" style="color:var(--text-gold);">0.00 WLs</div>
+          <div class="kpi-sub" id="kpiTotalSalesLocks">0 WLs</div>
+        </div>
+
+        <div class="kpi-card kpi-cyan">
+          <div class="kpi-label">Total Seed Spend</div>
+          <div class="kpi-val" id="kpiTotalSeedSpendWls" style="color:var(--text-cyan);">0.00 WLs</div>
+          <div class="kpi-sub" id="kpiTotalSeedSpendLocks">0 WLs</div>
+        </div>
+
+        <div class="kpi-card kpi-emerald">
+          <div class="kpi-label">Net Farming Profit / Loss</div>
+          <div class="kpi-val" id="kpiNetProfitWls" style="color:var(--text-emerald);">+0.00 WLs</div>
+          <div class="kpi-sub" id="kpiNetProfitLocks">0 WLs</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Total Blocks Sold</div>
+          <div class="kpi-val" id="kpiTotalBlocksSold">0</div>
+          <div class="kpi-sub" id="kpiTotalHarvestedTracked">Harvested: 0 blocks</div>
+        </div>
+      </div>
+
+      <!-- POS Checkout Form + Live Sale Preview -->
+      <div class="pos-layout-grid">
+        <div class="gt-panel pos-panel">
+          <div class="section-header">
+            <h2 class="section-title">FARMABLE POS SALE ENTRY</h2>
+          </div>
+
+          <form id="posSaleForm">
+            <div class="calc-grid-2" style="margin-bottom:10px;">
+              <div class="field-group">
+                <label for="posItemSelect">Farmable Sold</label>
+                <select id="posItemSelect"></select>
+              </div>
+              <div class="field-group">
+                <label for="posSaleDate">Sale Date</label>
+                <input type="date" id="posSaleDate" required />
+              </div>
+            </div>
+
+            <div class="calc-grid-3" style="margin-bottom:10px;">
+              <div class="field-group">
+                <label for="posHarvestedBlocks">Total Blocks Harvested</label>
+                <input type="number" id="posHarvestedBlocks" min="0" step="1" value="700" required />
+              </div>
+              <div class="field-group">
+                <label for="posSoldBlocks">Blocks Sold</label>
+                <input type="number" id="posSoldBlocks" min="1" step="1" value="500" required />
+              </div>
+              <div class="field-group">
+                <label for="posSeedsSpentWls">Seed Cost Spent (WLs)</label>
+                <input type="number" id="posSeedsSpentWls" min="0" step="any" value="15" required />
+              </div>
+            </div>
+
+            <div class="calc-grid-2" style="margin-bottom:12px;">
+              <div class="field-group">
+                <label for="posRateMode">Sell Rate Mode</label>
+                <select id="posRateMode">
+                  <option value="per_wl">Blocks per 1 WL (e.g. 72/1 WL)</option>
+                  <option value="wl_each">WLs per Block (e.g. 0.5 WL each)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="posRateValue">Sell Rate Value</label>
+                <input type="number" id="posRateValue" min="0.0001" step="any" value="72" required />
+              </div>
+            </div>
+
+            <div class="field-group" style="margin-bottom:12px;">
+              <label for="posBuyerNote">Buyer / World Note (Optional)</label>
+              <input type="text" id="posBuyerNote" placeholder="e.g. BUYGRID vending / player trade" />
+            </div>
+
+            <button type="submit" class="btn btn-emerald" style="width:100%;">
+              Record Sale &amp; Update Ledger
+            </button>
+          </form>
+        </div>
+
+        <!-- Live POS Sale Calculation Preview -->
+        <div class="gt-panel gt-panel-emerald pos-panel">
+          <div class="section-header">
+            <h2 class="section-title" style="color:var(--text-emerald);">SALE PREVIEW &amp; PROFIT BREAKDOWN</h2>
+          </div>
+
+          <div class="result-card" style="margin-top:0;">
+            <div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase;">Sale Revenue (Blocks Sold)</div>
+            <div class="result-main" id="posPreviewRevenue">0.00 WLs</div>
+            <div class="helper-text" id="posPreviewRevenueLocks" style="margin-bottom:10px;">0 WLs</div>
+
+            <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:6px;">
+              <span style="color:var(--text-muted);">Blocks Harvested vs Sold:</span>
+              <strong id="posPreviewHarvestVsSold">700 harvested / 500 sold</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:6px;">
+              <span style="color:var(--text-muted);">Seed Cost Spent:</span>
+              <strong id="posPreviewSeedSpend" style="color:var(--text-cyan);">15.00 WLs</strong>
+            </div>
+            <div style="border-top:1px solid rgba(255,255,255,0.12); padding-top:8px; margin-top:6px;">
+              <span style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase;">This Transaction Net Profit / Loss</span>
+              <div class="result-main" id="posPreviewNet" style="margin-bottom:2px;">+0.00 WLs</div>
+              <div class="helper-text" id="posPreviewNetLocks">0 WLs</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sales Graph (Per Day, Per Week, Per Month, Per Year) -->
+      <section class="gt-panel chart-card">
+        <div class="chart-header">
+          <div>
+            <h2 class="section-title">SALES &amp; PROFIT GRAPH (WLs)</h2>
+            <p class="helper-text">Compare Sales Earned (gold) vs. Seed Spend (cyan) across Day, Week, Month, or Year.</p>
+          </div>
+          <div class="granularity-group" role="group" aria-label="Sales Chart Timeframe">
+            <button type="button" class="gran-btn active" data-gran="day">Per Day</button>
+            <button type="button" class="gran-btn" data-gran="week">Per Week</button>
+            <button type="button" class="gran-btn" data-gran="month">Per Month</button>
+            <button type="button" class="gran-btn" data-gran="year">Per Year</button>
+          </div>
+        </div>
+
+        <div class="chart-canvas-wrap">
+          <canvas id="salesChartCanvas" width="1100" height="290"></canvas>
+        </div>
+      </section>
+
+      <!-- All Recorded Sales Ledger -->
+      <section class="gt-panel pos-panel">
+        <div class="section-header">
+          <h2 class="section-title">RECORDED FARMABLE SALES LEDGER</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="stat-pill" id="salesCountBadge">0 Sales Recorded</span>
+            <button type="button" class="btn btn-danger btn-sm" id="clearSalesBtn">Clear All Sales</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="sales-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Farmable</th>
+                <th>Harvested</th>
+                <th>Sold</th>
+                <th>Rate</th>
+                <th>Earned</th>
+                <th>Seed Spend</th>
+                <th>Net Profit</th>
+                <th>Note</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="salesLedgerBody">
+              <tr>
+                <td colspan="10" style="text-align:center; color:var(--text-muted); padding:20px;">
+                  No sales recorded yet. Use the POS form above to log a farmable sale.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- Credit Footer -->
+    <footer class="gt-panel hub-footer">
+      Made by: AlphaIbarra
+    </footer>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================================
+         1. DEFAULT DATA & CONSTANTS
+      ========================================================================= */
+      const STORAGE_KEYS = {
+        ITEMS: "gt_farmable_items_v3",
+        SETTINGS: "gt_farmable_settings_v3",
+        HISTORY: "gt_farmable_history_v3",
+        AUTH: "gt_farmable_auth_v3",
+        SESSION: "gt_farmable_session_unlocked_v3",
+        SALES: "gt_farmable_sales_v3"
+      };
+
+      const DEFAULT_CREDENTIALS = {
+        username: "alphaibarra",
+        password: "thegreatalpha1814"
+      };
+
+      // Exact 15 Pre-loaded Growtopia Farmables with distinct, customizable rates
+      const DEFAULT_ITEMS = [
+        { id: "venus-guytrap", name: "Venus Guytrap", category: "Mid Rarity", rarity: 41, hits: 6, blockRateMode: "per_wl", blockRateValue: 95, seedRateMode: "per_wl", seedRateValue: 28, blockStock: 1400, seedStock: 420, colorPrimary: "#2f9e44", colorSecondary: "#e03131", lastUpdated: "Default Preset" },
+        { id: "hanging-guytrap", name: "Hanging Guytrap", category: "Mid Rarity", rarity: 41, hits: 6, blockRateMode: "per_wl", blockRateValue: 82, seedRateMode: "per_wl", seedRateValue: 24, blockStock: 850, seedStock: 260, colorPrimary: "#37b24d", colorSecondary: "#f03e3e", lastUpdated: "Default Preset" },
+        { id: "golden-block", name: "Golden Block", category: "Mid Rarity", rarity: 41, hits: 20, blockRateMode: "per_wl", blockRateValue: 38, seedRateMode: "per_wl", seedRateValue: 14, blockStock: 600, seedStock: 180, colorPrimary: "#fcc419", colorSecondary: "#fff3bf", lastUpdated: "Default Preset" },
+        { id: "fish-tank", name: "Fish Tank", category: "Mid Rarity", rarity: 42, hits: 3, blockRateMode: "per_wl", blockRateValue: 115, seedRateMode: "per_wl", seedRateValue: 36, blockStock: 2400, seedStock: 650, colorPrimary: "#22b8cf", colorSecondary: "#ff922b", lastUpdated: "Default Preset" },
+        { id: "lovewillows-lace", name: "Lovewillow's Lace", category: "Mid Rarity", rarity: 42, hits: 3, blockRateMode: "per_wl", blockRateValue: 74, seedRateMode: "per_wl", seedRateValue: 22, blockStock: 500, seedStock: 150, colorPrimary: "#f06595", colorSecondary: "#ffdeeb", lastUpdated: "Default Preset" },
+        { id: "pepper-tree", name: "Pepper Tree", category: "Mid Rarity", rarity: 47, hits: 4, blockRateMode: "per_wl", blockRateValue: 108, seedRateMode: "per_wl", seedRateValue: 32, blockStock: 3200, seedStock: 950, colorPrimary: "#e8590c", colorSecondary: "#40c057", lastUpdated: "Default Preset" },
+        { id: "pinball-bumper", name: "Pinball Bumper", category: "Mid Rarity", rarity: 53, hits: 7, blockRateMode: "per_wl", blockRateValue: 62, seedRateMode: "per_wl", seedRateValue: 19, blockStock: 1100, seedStock: 310, colorPrimary: "#7950f2", colorSecondary: "#ffd43b", lastUpdated: "Default Preset" },
+        { id: "treasure-chest", name: "Treasure Chest", category: "Mid Rarity", rarity: 55, hits: 10, blockRateMode: "per_wl", blockRateValue: 48, seedRateMode: "per_wl", seedRateValue: 15, blockStock: 450, seedStock: 140, colorPrimary: "#a66321", colorSecondary: "#ffd43b", lastUpdated: "Default Preset" },
+
+        { id: "laser-grid", name: "Laser Grid", category: "High Rarity", rarity: 68, hits: 5, blockRateMode: "per_wl", blockRateValue: 72, seedRateMode: "per_wl", seedRateValue: 21, blockStock: 4200, seedStock: 1200, colorPrimary: "#15aabf", colorSecondary: "#3bc9db", lastUpdated: "Default Preset" },
+        { id: "high-tech-block", name: "High Tech Block", category: "High Rarity", rarity: 69, hits: 9, blockRateMode: "per_wl", blockRateValue: 58, seedRateMode: "per_wl", seedRateValue: 17, blockStock: 1300, seedStock: 390, colorPrimary: "#495057", colorSecondary: "#51cf66", lastUpdated: "Default Preset" },
+        { id: "roshambo-block", name: "Roshambo Block", category: "High Rarity", rarity: 71, hits: 10, blockRateMode: "per_wl", blockRateValue: 52, seedRateMode: "per_wl", seedRateValue: 16, blockStock: 750, seedStock: 210, colorPrimary: "#fab005", colorSecondary: "#339af0", lastUpdated: "Default Preset" },
+        { id: "chandelier", name: "Chandelier", category: "High Rarity", rarity: 87, hits: 7, blockRateMode: "per_wl", blockRateValue: 44, seedRateMode: "per_wl", seedRateValue: 13, blockStock: 2800, seedStock: 820, colorPrimary: "#ffe066", colorSecondary: "#f59f00", lastUpdated: "Default Preset" },
+        { id: "sorcerer-stone", name: "Sorcerer Stone", category: "High Rarity", rarity: 87, hits: 8, blockRateMode: "per_wl", blockRateValue: 41, seedRateMode: "per_wl", seedRateValue: 11, blockStock: 920, seedStock: 245, colorPrimary: "#ae3ec9", colorSecondary: "#e599f7", lastUpdated: "Default Preset" },
+        { id: "magic-bell", name: "Magic Bell", category: "High Rarity", rarity: 95, hits: 10, blockRateMode: "per_wl", blockRateValue: 33, seedRateMode: "per_wl", seedRateValue: 9, blockStock: 680, seedStock: 190, colorPrimary: "#f76707", colorSecondary: "#ffe066", lastUpdated: "Default Preset" },
+        { id: "clouds-background", name: "Clouds Background", category: "High Rarity", rarity: 119, hits: 10, blockRateMode: "per_wl", blockRateValue: 23, seedRateMode: "per_wl", seedRateValue: 7, blockStock: 350, seedStock: 110, colorPrimary: "#74c0fc", colorSecondary: "#ffffff", lastUpdated: "Default Preset" }
+      ];
+
+      /* =========================================================================
+         2. APPLICATION STATE
+      ========================================================================= */
+      let state = {
+        items: [],
+        sales: [],
+        settings: {
+          lowStockThreshold: 200
+        },
+        history: [],
+        auth: {
+          password: DEFAULT_CREDENTIALS.password,
+          failedAttempts: 0,
+          lockoutUntil: 0
+        },
+        isAuthenticated: false,
+        activeTab: "hubTab",
+        chartGranularity: "day",
+        selectedItemId: "laser-grid",
+        searchQuery: "",
+        tierFilter: "ALL",
+        sortBy: "default",
+        tradeFormat: "discord"
+      };
+
+      /* =========================================================================
+         3. STORAGE & INITIALIZATION HELPERS
+      ========================================================================= */
+      function cloneDefaults() {
+        return JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      }
+
+      function getTodayIsoDate() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function loadStateFromStorage() {
+        try {
+          const savedItems = localStorage.getItem(STORAGE_KEYS.ITEMS);
+          if (savedItems) {
+            const parsed = JSON.parse(savedItems);
+            state.items = Array.isArray(parsed) && parsed.length === DEFAULT_ITEMS.length ? parsed : cloneDefaults();
+          } else {
+            state.items = cloneDefaults();
+          }
+
+          const savedSales = localStorage.getItem(STORAGE_KEYS.SALES);
+          state.sales = savedSales ? (JSON.parse(savedSales) || []) : [];
+
+          const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+          if (savedSettings) {
+            state.settings = Object.assign({ lowStockThreshold: 200 }, JSON.parse(savedSettings));
+          }
+
+          const savedHistory = localStorage.getItem(STORAGE_KEYS.HISTORY);
+          if (savedHistory) {
+            state.history = JSON.parse(savedHistory) || [];
+          }
+
+          const savedAuth = localStorage.getItem(STORAGE_KEYS.AUTH);
+          if (savedAuth) {
+            state.auth = Object.assign(
+              { password: DEFAULT_CREDENTIALS.password, failedAttempts: 0, lockoutUntil: 0 },
+              JSON.parse(savedAuth)
+            );
+          }
+
+          state.isAuthenticated = localStorage.getItem(STORAGE_KEYS.SESSION) === "true";
+        } catch (err) {
+          console.error("Storage read error:", err);
+          state.items = cloneDefaults();
+          state.sales = [];
+          state.isAuthenticated = false;
+        }
+      }
+
+      function persistAll() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.ITEMS, JSON.stringify(state.items));
+          localStorage.setItem(STORAGE_KEYS.SALES, JSON.stringify(state.sales));
+          localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+          localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history.slice(0, 60)));
+          localStorage.setItem(STORAGE_KEYS.AUTH, JSON.stringify(state.auth));
+          localStorage.setItem(STORAGE_KEYS.SESSION, state.isAuthenticated ? "true" : "false");
+        } catch (err) {
+          showToast("Warning: Could not save to browser localStorage.", "err");
+        }
+      }
+
+      function formatShortTimestamp(date = new Date()) {
+        return date.toLocaleString("en-US", {
+          month: "short",
+          day: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+      }
+
+      function addHistoryLog(message) {
+        state.history.unshift({
+          timestamp: formatShortTimestamp(),
+          message
+        });
+        if (state.history.length > 60) state.history.length = 60;
+        renderHistoryLog();
+      }
+
+      /* =========================================================================
+         4. GROWTOPIA CURRENCY & RATE MATH
+      ========================================================================= */
+      function getUnitWlPrice(mode, val) {
+        const num = parseFloat(val);
+        if (!num || num <= 0) return 0;
+        return mode === "per_wl" ? 1 / num : num;
+      }
+
+      function formatRateDisplay(mode, val) {
+        const num = parseFloat(val) || 0;
+        if (mode === "per_wl") return `${num} / 1 WL`;
+        return `${num} WL${num === 1 ? "" : "s"} each`;
+      }
+
+      function formatLockBreakdown(totalWls) {
+        const absWls = Math.max(0, totalWls);
+        const wholeWls = Math.floor(absWls + 1e-9);
+        const remainderFrac = absWls - wholeWls;
+
+        const bgls = Math.floor(wholeWls / 10000);
+        const remAfterBgl = wholeWls % 10000;
+        const dls = Math.floor(remAfterBgl / 100);
+        const wls = remAfterBgl % 100;
+
+        const parts = [];
+        if (bgls > 0) parts.push(`${bgls.toLocaleString()} BGL${bgls === 1 ? "" : "s"}`);
+        if (dls > 0) parts.push(`${dls} DL${dls === 1 ? "" : "s"}`);
+
+        const finalWls = wls + remainderFrac;
+        if (finalWls > 0.0001 || parts.length === 0) {
+          const wlText = Number.isInteger(Math.round(finalWls * 100) / 100)
+            ? Math.round(finalWls).toString()
+            : finalWls.toFixed(2);
+          parts.push(`${wlText} WL${parseFloat(wlText) === 1 ? "" : "s"}`);
+        }
+
+        return { text: parts.join(", "), bgls, dls, wls: finalWls };
+      }
+
+      function formatSignedLocks(netWls) {
+        const sign = netWls >= 0 ? "+" : "-";
+        return `${sign}${formatLockBreakdown(Math.abs(netWls)).text}`;
+      }
+
+      /* =========================================================================
+         5. TOAST NOTIFICATIONS & LIVE CLOCK
+      ========================================================================= */
+      function showToast(message, type = "ok") {
+        const container = document.getElementById("toastContainer");
+        const toast = document.createElement("div");
+        toast.className = "toast" + (type === "warn" ? " toast-warn" : type === "err" ? " toast-err" : "");
+        const icon = type === "err" ? "✖" : type === "warn" ? "⚠" : "✔";
+        toast.innerHTML = `<span style="font-weight:900;">${icon}</span><span>${escapeHtml(message)}</span>`;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transform = "translateY(10px)";
+          toast.style.transition = "all 0.2s ease";
+          setTimeout(() => toast.remove(), 220);
+        }, 3200);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function updateLiveClock() {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString("en-US", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        });
+        const timeStr = now.toLocaleTimeString("en-US", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true
+        });
+        const liveDate = document.getElementById("liveDate");
+        const liveTime = document.getElementById("liveTime");
+        const gateDate = document.getElementById("gateDate");
+        const gateTime = document.getElementById("gateTime");
+
+        if (liveDate) liveDate.textContent = dateStr;
+        if (liveTime) liveTime.textContent = timeStr;
+        if (gateDate) gateDate.textContent = dateStr;
+        if (gateTime) gateTime.textContent = timeStr;
+      }
+
+      /* =========================================================================
+         6. PIXEL SPRITE ICON GENERATOR (OFFLINE SVG)
+      ========================================================================= */
+      function buildItemSpriteSvg(item) {
+        const p = item.colorPrimary || "#4dabf7";
+        const s = item.colorSecondary || "#ffd43b";
+        return `
+          <svg width="26" height="26" viewBox="0 0 12 12" shape-rendering="crispEdges">
+            <rect x="1" y="1" width="10" height="10" fill="${p}"/>
+            <rect x="2" y="2" width="8" height="2" fill="${s}"/>
+            <rect x="3" y="5" width="2" height="2" fill="${s}"/>
+            <rect x="7" y="6" width="2" height="3" fill="${s}"/>
+            <rect x="1" y="10" width="10" height="1" fill="rgba(0,0,0,0.35)"/>
+          </svg>
+        `;
+      }
+
+      /* =========================================================================
+         7. CATALOG FILTERING, SORTING & RENDERING
+      ========================================================================= */
+      function getFilteredAndSortedItems() {
+        const q = state.searchQuery.trim().toLowerCase();
+        let list = state.items.filter((item) => {
+          const matchesQuery = !q || item.name.toLowerCase().includes(q);
+          const matchesTier = state.tierFilter === "ALL" || item.category === state.tierFilter;
+          return matchesQuery && matchesTier;
+        });
+
+        const sortMode = state.sortBy;
+        if (sortMode !== "default") {
+          list = [...list].sort((a, b) => {
+            if (sortMode === "rarity-asc") return a.rarity - b.rarity;
+            if (sortMode === "rarity-desc") return b.rarity - a.rarity;
+            if (sortMode === "hits-asc") return a.hits - b.hits;
+            if (sortMode === "hits-desc") return b.hits - a.hits;
+            const valA = getUnitWlPrice(a.blockRateMode, a.blockRateValue);
+            const valB = getUnitWlPrice(b.blockRateMode, b.blockRateValue);
+            if (sortMode === "value-desc") return valB - valA;
+            if (sortMode === "value-asc") return valA - valB;
+            return 0;
+          });
+        }
+        return list;
+      }
+
+      function isItemLowStock(item) {
+        const thresh = Number(state.settings.lowStockThreshold) || 0;
+        return item.blockStock < thresh || item.seedStock < thresh;
+      }
+
+      function renderCatalog() {
+        const container = document.getElementById("catalogContainer");
+        const filtered = getFilteredAndSortedItems();
+        document.getElementById("catalogCountPill").textContent = `Showing ${filtered.length} / ${state.items.length} Items`;
+
+        const statusPills = document.getElementById("statusPills");
+        const lowCount = state.items.filter(isItemLowStock).length;
+        let pillsHtml = `<span class="stat-pill">Click any item card to load into <strong>Price Calculator</strong></span>`;
+        pillsHtml += lowCount > 0
+          ? `<span class="stat-pill alert-pill">Low Stock Alert: <strong>${lowCount}</strong> item(s) below ${state.settings.lowStockThreshold} units</span>`
+          : `<span class="stat-pill" style="border-color:var(--border-emerald); color:var(--text-emerald);">All stocks above ${state.settings.lowStockThreshold} threshold</span>`;
+        statusPills.innerHTML = pillsHtml;
+
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="empty-state">No farmables match your current search or tier filter.</div>`;
+          return;
+        }
+
+        const categories = ["Mid Rarity", "High Rarity"];
+        let html = "";
+
+        categories.forEach((cat) => {
+          const catItems = filtered.filter((item) => item.category === cat);
+          if (catItems.length === 0) return;
+
+          const bannerClass = cat === "Mid Rarity" ? "cat-mid" : "cat-high";
+          const rarityRange = cat === "Mid Rarity" ? "Rarity 41 - 55" : "Rarity 68 - 119";
+
+          html += `
+            <div class="category-block">
+              <div class="category-banner ${bannerClass}">
+                <span>${cat.toUpperCase()} (${catItems.length})</span>
+                <span style="font-size:0.78rem; opacity:0.9;">${rarityRange}</span>
+              </div>
+              <div class="items-grid">
+                ${catItems.map((item) => renderItemCard(item)).join("")}
+              </div>
+            </div>
+          `;
+        });
+
+        container.innerHTML = html;
+        attachCardEventListeners();
+      }
+
+      function renderItemCard(item) {
+        const isSelected = item.id === state.selectedItemId;
+        const lowStock = isItemLowStock(item);
+        const unitBlockWl = getUnitWlPrice(item.blockRateMode, item.blockRateValue);
+        const unitSeedWl = getUnitWlPrice(item.seedRateMode, item.seedRateValue);
+
+        const cardClasses = [
+          "item-card",
+          isSelected ? "selected-item" : "",
+          lowStock ? "low-stock-card" : ""
+        ].filter(Boolean).join(" ");
+
+        return `
+          <article class="${cardClasses}" data-item-id="${item.id}">
+            <div class="item-top">
+              <div class="pixel-sprite" style="background:${item.colorPrimary};">
+                ${buildItemSpriteSvg(item)}
+              </div>
+              <div class="item-meta">
+                <div class="item-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
+                <div class="item-badges">
+                  <span class="badge badge-rarity">Rarity ${item.rarity}</span>
+                  <span class="badge badge-hits">${item.hits} Hits</span>
+                  ${lowStock ? `<span class="badge badge-low">LOW STOCK</span>` : ""}
+                </div>
+              </div>
+            </div>
+
+            <div class="rates-box">
+              <div class="rate-col">
+                <span>Block Rate</span>
+                <strong>${formatRateDisplay(item.blockRateMode, item.blockRateValue)}</strong>
+                <small>${unitBlockWl.toFixed(4)} WL/ea</small>
+              </div>
+              <div class="rate-col">
+                <span>Seed Rate</span>
+                <strong>${formatRateDisplay(item.seedRateMode, item.seedRateValue)}</strong>
+                <small>${unitSeedWl.toFixed(4)} WL/ea</small>
+              </div>
+            </div>
+
+            <div class="stock-footer">
+              <span>Blocks: <strong class="${item.blockStock < state.settings.lowStockThreshold ? "low-val" : ""}">${item.blockStock.toLocaleString()}</strong></span>
+              <span>Seeds: <strong class="${item.seedStock < state.settings.lowStockThreshold ? "low-val" : ""}">${item.seedStock.toLocaleString()}</strong></span>
+            </div>
+            <div style="font-size:0.69rem; color:var(--text-muted); margin-top:-4px;">
+              Updated: ${escapeHtml(item.lastUpdated || "Default Preset")}
+            </div>
+
+            ${renderAdminCardControls(item)}
+          </article>
+        `;
+      }
+
+      function renderAdminCardControls(item) {
+        return `
+          <div class="admin-card-editor" data-stop-card-click="true">
+            <div class="admin-edit-grid">
+              <div>
+                <label>Block Rate Mode</label>
+                <select data-field="blockRateMode" data-id="${item.id}">
+                  <option value="per_wl" ${item.blockRateMode === "per_wl" ? "selected" : ""}>Blocks per 1 WL</option>
+                  <option value="wl_each" ${item.blockRateMode === "wl_each" ? "selected" : ""}>WLs per Block</option>
+                </select>
+              </div>
+              <div>
+                <label>Block Rate Value</label>
+                <input type="number" step="any" min="0.0001" data-field="blockRateValue" data-id="${item.id}" value="${item.blockRateValue}" />
+              </div>
+
+              <div>
+                <label>Seed Rate Mode</label>
+                <select data-field="seedRateMode" data-id="${item.id}">
+                  <option value="per_wl" ${item.seedRateMode === "per_wl" ? "selected" : ""}>Seeds per 1 WL</option>
+                  <option value="wl_each" ${item.seedRateMode === "wl_each" ? "selected" : ""}>WLs per Seed</option>
+                </select>
+              </div>
+              <div>
+                <label>Seed Rate Value</label>
+                <input type="number" step="any" min="0.0001" data-field="seedRateValue" data-id="${item.id}" value="${item.seedRateValue}" />
+              </div>
+
+              <div>
+                <label>Block Stock Qty</label>
+                <input type="number" step="1" min="0" data-field="blockStock" data-id="${item.id}" value="${item.blockStock}" />
+              </div>
+              <div>
+                <label>Seed Stock Qty</label>
+                <input type="number" step="1" min="0" data-field="seedStock" data-id="${item.id}" value="${item.seedStock}" />
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function attachCardEventListeners() {
+        document.querySelectorAll(".item-card").forEach((card) => {
+          card.addEventListener("click", (e) => {
+            if (e.target.closest("[data-stop-card-click]")) return;
+            const id = card.getAttribute("data-item-id");
+            selectItemForCalculators(id, true);
+          });
+        });
+
+        document.querySelectorAll(".admin-card-editor input, .admin-card-editor select").forEach((el) => {
+          el.addEventListener("change", (e) => {
+            const id = e.target.getAttribute("data-id");
+            const field = e.target.getAttribute("data-field");
+            const item = state.items.find((x) => x.id === id);
+            if (!item) return;
+
+            const oldSummary = `${formatRateDisplay(item.blockRateMode, item.blockRateValue)} | ${formatRateDisplay(item.seedRateMode, item.seedRateValue)} | Stock ${item.blockStock}B/${item.seedStock}S`;
+
+            if (field === "blockRateMode" || field === "seedRateMode") {
+              item[field] = e.target.value;
+            } else if (field === "blockStock" || field === "seedStock") {
+              item[field] = Math.max(0, parseInt(e.target.value, 10) || 0);
+            } else {
+              const parsed = parseFloat(e.target.value);
+              item[field] = parsed > 0 ? parsed : 1;
+            }
+
+            item.lastUpdated = formatShortTimestamp();
+            const newSummary = `${formatRateDisplay(item.blockRateMode, item.blockRateValue)} | ${formatRateDisplay(item.seedRateMode, item.seedRateValue)} | Stock ${item.blockStock}B/${item.seedStock}S`;
+            addHistoryLog(`${item.name}: updated (${oldSummary} → ${newSummary})`);
+
+            persistAll();
+            renderCatalog();
+            populateAllItemDropdowns();
+            recalculateAllTools();
+            generateTradeBoard();
+            showToast(`Saved ${item.name} custom rate & stock to local storage.`);
+          });
+        });
+      }
+
+      /* =========================================================================
+         8. TRADE BOARD GENERATOR
+      ========================================================================= */
+      function generateTradeBoard() {
+        const format = state.tradeFormat;
+        const output = document.getElementById("tradeBoardOutput");
+        let items = [...state.items];
+
+        if (format === "instock") {
+          items = items.filter((i) => i.blockStock > 0 || i.seedStock > 0);
+        }
+
+        if (items.length === 0) {
+          output.value = "No items currently in stock.";
+          return;
+        }
+
+        if (format === "ingame") {
+          const compact = items
+            .map((i) => `${i.name}: ${formatRateDisplay(i.blockRateMode, i.blockRateValue)} (B) | ${formatRateDisplay(i.seedRateMode, i.seedRateValue)} (S)`)
+            .join("\n");
+          output.value = `=== FARMABLE SHOP RATES ===\n${compact}`;
+          return;
+        }
+
+        const midLines = items
+          .filter((i) => i.category === "Mid Rarity")
+          .map((i) => `• ${i.name} (R${i.rarity}) — Blocks: ${formatRateDisplay(i.blockRateMode, i.blockRateValue)} | Seeds: ${formatRateDisplay(i.seedRateMode, i.seedRateValue)} [Stock: ${i.blockStock}B / ${i.seedStock}S]`);
+
+        const highLines = items
+          .filter((i) => i.category === "High Rarity")
+          .map((i) => `• ${i.name} (R${i.rarity}) — Blocks: ${formatRateDisplay(i.blockRateMode, i.blockRateValue)} | Seeds: ${formatRateDisplay(i.seedRateMode, i.seedRateValue)} [Stock: ${i.blockStock}B / ${i.seedStock}S]`);
+
+        const lines = ["**GROWTOPIA FARMABLE SHOP PRICE LIST**"];
+        if (midLines.length) lines.push("\n__Mid Rarity Farmables:__", ...midLines);
+        if (highLines.length) lines.push("\n__High Rarity Farmables:__", ...highLines);
+        output.value = lines.join("\n");
+      }
+
+      /* =========================================================================
+         9. CALCULATORS & ESTIMATORS
+      ========================================================================= */
+      function populateAllItemDropdowns() {
+        const midGroup = state.items
+          .filter((i) => i.category === "Mid Rarity")
+          .map((i) => `<option value="${i.id}">${escapeHtml(i.name)} (Rarity ${i.rarity} | ${i.hits} Hits)</option>`)
+          .join("");
+
+        const highGroup = state.items
+          .filter((i) => i.category === "High Rarity")
+          .map((i) => `<option value="${i.id}">${escapeHtml(i.name)} (Rarity ${i.rarity} | ${i.hits} Hits)</option>`)
+          .join("");
+
+        const optionsHtml = `<optgroup label="Mid Rarity">${midGroup}</optgroup><optgroup label="High Rarity">${highGroup}</optgroup>`;
+
+        const calcSelect = document.getElementById("calcItemSelect");
+        calcSelect.innerHTML = optionsHtml;
+        calcSelect.value = state.selectedItemId;
+
+        const posSelect = document.getElementById("posItemSelect");
+        const prevPosVal = posSelect.value || state.selectedItemId;
+        posSelect.innerHTML = optionsHtml;
+        posSelect.value = prevPosVal;
+      }
+
+      function selectItemForCalculators(itemId, notify = false) {
+        const item = state.items.find((i) => i.id === itemId);
+        if (!item) return;
+        state.selectedItemId = item.id;
+        document.getElementById("calcItemSelect").value = item.id;
+        renderCatalog();
+        recalculateAllTools();
+        if (notify) showToast(`Loaded ${item.name} into calculators.`);
+      }
+
+      function updateMainPriceCalculator() {
+        const item = state.items.find((i) => i.id === state.selectedItemId) || state.items[0];
+        if (!item) return;
+
+        const blockQty = Math.max(0, parseFloat(document.getElementById("calcBlockQty").value) || 0);
+        const seedQty = Math.max(0, parseFloat(document.getElementById("calcSeedQty").value) || 0);
+
+        const totalWls = blockQty * getUnitWlPrice(item.blockRateMode, item.blockRateValue)
+                       + seedQty * getUnitWlPrice(item.seedRateMode, item.seedRateValue);
+
+        const breakdown = formatLockBreakdown(totalWls);
+        document.getElementById("mainCalcBreakdown").textContent = breakdown.text;
+        document.getElementById("mainExactWls").textContent = totalWls.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById("mainExactDls").textContent = (totalWls / 100).toLocaleString("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+        document.getElementById("mainExactBgls").textContent = (totalWls / 10000).toLocaleString("en-US", { minimumFractionDigits: 6, maximumFractionDigits: 6 });
+
+        document.getElementById("mainCalcChips").innerHTML = `
+          <span class="lock-chip chip-bgl">${breakdown.bgls} BGL</span>
+          <span class="lock-chip chip-dl">${breakdown.dls} DL</span>
+          <span class="lock-chip chip-wl">${(Math.round(breakdown.wls * 100) / 100)} WL</span>
+        `;
+      }
+
+      function updateLockConverter() {
+        const amount = Math.max(0, parseFloat(document.getElementById("convAmountInput").value) || 0);
+        const unit = document.getElementById("convUnitSelect").value;
+
+        let totalWls = amount;
+        if (unit === "DL") totalWls = amount * 100;
+        if (unit === "BGL") totalWls = amount * 10000;
+
+        const breakdown = formatLockBreakdown(totalWls);
+        document.getElementById("convBreakdown").textContent = breakdown.text;
+        document.getElementById("convTotalWls").textContent = totalWls.toLocaleString("en-US", { maximumFractionDigits: 2 });
+        document.getElementById("convTotalDls").textContent = (totalWls / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+        document.getElementById("convTotalBgls").textContent = (totalWls / 10000).toLocaleString("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 6 });
+      }
+
+      function updateProfitEstimator() {
+        const item = state.items.find((i) => i.id === state.selectedItemId) || state.items[0];
+        if (!item) return;
+
+        const plantedSeeds = Math.max(0, parseFloat(document.getElementById("profitSeedsInput").value) || 0);
+        const gemsPerWl = Math.max(1, parseFloat(document.getElementById("gemsPerWlInput").value) || 2000);
+        const avgBlocksPerTree = Math.max(0, parseFloat(document.getElementById("avgBlocksPerTreeInput").value) || 0);
+        const seedDropPct = Math.max(0, parseFloat(document.getElementById("seedDropRateInput").value) || 0);
+
+        const unitSeedWl = getUnitWlPrice(item.seedRateMode, item.seedRateValue);
+        const seedBatchCostWls = plantedSeeds * unitSeedWl;
+
+        const estGemsPerBlock = Math.max(1.2, item.rarity * 0.14);
+        const totalHarvestedBlocks = plantedSeeds * avgBlocksPerTree;
+        const estTotalGems = Math.round(totalHarvestedBlocks * estGemsPerBlock);
+        const gemValueWls = estTotalGems / gemsPerWl;
+
+        const estSeedsReturned = Math.round(plantedSeeds * (seedDropPct / 100));
+        const seedReturnValueWls = estSeedsReturned * unitSeedWl;
+
+        const netWls = (gemValueWls + seedReturnValueWls) - seedBatchCostWls;
+        const sign = netWls >= 0 ? "+" : "-";
+        const absBreakdown = formatLockBreakdown(Math.abs(netWls));
+
+        document.getElementById("profitSeedCost").textContent = `${seedBatchCostWls.toFixed(2)} WLs`;
+        document.getElementById("profitEstGems").textContent = estTotalGems.toLocaleString();
+        document.getElementById("profitGemValue").textContent = `${gemValueWls.toFixed(2)} WLs`;
+        document.getElementById("profitEstSeeds").textContent = estSeedsReturned.toLocaleString();
+        document.getElementById("profitSeedReturnValue").textContent = `${seedReturnValueWls.toFixed(2)} WLs`;
+
+        const netEl = document.getElementById("profitNetDisplay");
+        netEl.textContent = `${sign}${Math.abs(netWls).toFixed(2)} WLs`;
+        netEl.className = "result-main " + (netWls >= 0 ? "profit-pos" : "profit-neg");
+        document.getElementById("profitNetLocks").textContent = `Lock Equivalent: ${sign}${absBreakdown.text}`;
+      }
+
+      function updateBreakTimeCounter() {
+        const item = state.items.find((i) => i.id === state.selectedItemId) || state.items[0];
+        if (!item) return;
+
+        const blocks = Math.max(0, parseInt(document.getElementById("breakBlocksInput").value, 10) || 0);
+        const hitsPerSec = Math.max(0.1, parseFloat(document.getElementById("hitsPerSecInput").value) || 4.5);
+
+        document.getElementById("hitsPerSecLabel").textContent = hitsPerSec.toFixed(1);
+        document.getElementById("breakItemInfo").textContent = `Selected: ${item.name} (${item.hits} hits per block)`;
+
+        const totalHits = blocks * item.hits;
+        const totalSeconds = totalHits / hitsPerSec;
+
+        document.getElementById("totalHitsOutput").textContent = totalHits.toLocaleString();
+        document.getElementById("totalTimeOutput").textContent = formatDuration(totalSeconds);
+      }
+
+      function formatDuration(sec) {
+        if (sec <= 0) return "0s";
+        const totalSec = Math.round(sec);
+        const hrs = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const remSec = totalSec % 60;
+
+        const parts = [];
+        if (hrs > 0) parts.push(`${hrs}h`);
+        if (mins > 0) parts.push(`${mins}m`);
+        if (remSec > 0 || parts.length === 0) parts.push(`${remSec}s`);
+        return parts.join(" ");
+      }
+
+      function recalculateAllTools() {
+        updateMainPriceCalculator();
+        updateLockConverter();
+        updateProfitEstimator();
+        updateBreakTimeCounter();
+      }
+
+      /* =========================================================================
+         10. FARMABLE POS, SALES LEDGER & SALES GRAPH (DAY/WEEK/MONTH/YEAR)
+      ========================================================================= */
+      function syncPosRateWithSelectedItem() {
+        const itemId = document.getElementById("posItemSelect").value;
+        const item = state.items.find((i) => i.id === itemId);
+        if (!item) return;
+        document.getElementById("posRateMode").value = item.blockRateMode;
+        document.getElementById("posRateValue").value = item.blockRateValue;
+
+        // Estimate default seed spend from item seed rate if 200 seeds planted
+        const estSeedCost = 200 * getUnitWlPrice(item.seedRateMode, item.seedRateValue);
+        document.getElementById("posSeedsSpentWls").value = estSeedCost > 0 ? estSeedCost.toFixed(2) : "0";
+        updatePosPreview();
+      }
+
+      function computePosSaleNumbers() {
+        const harvested = Math.max(0, parseInt(document.getElementById("posHarvestedBlocks").value, 10) || 0);
+        const sold = Math.max(0, parseInt(document.getElementById("posSoldBlocks").value, 10) || 0);
+        const rateMode = document.getElementById("posRateMode").value;
+        const rateVal = Math.max(0.0001, parseFloat(document.getElementById("posRateValue").value) || 1);
+        const seedSpendWls = Math.max(0, parseFloat(document.getElementById("posSeedsSpentWls").value) || 0);
+
+        const earnedWls = sold * getUnitWlPrice(rateMode, rateVal);
+        const netProfitWls = earnedWls - seedSpendWls;
+
+        return { harvested, sold, rateMode, rateVal, seedSpendWls, earnedWls, netProfitWls };
+      }
+
+      function updatePosPreview() {
+        const calc = computePosSaleNumbers();
+        const revLocks = formatLockBreakdown(calc.earnedWls);
+        const netLocks = formatLockBreakdown(Math.abs(calc.netProfitWls));
+        const sign = calc.netProfitWls >= 0 ? "+" : "-";
+
+        document.getElementById("posPreviewRevenue").textContent = `${calc.earnedWls.toFixed(2)} WLs`;
+        document.getElementById("posPreviewRevenueLocks").textContent = `Lock Breakdown: ${revLocks.text}`;
+        document.getElementById("posPreviewHarvestVsSold").textContent = `${calc.harvested.toLocaleString()} harvested / ${calc.sold.toLocaleString()} sold`;
+        document.getElementById("posPreviewSeedSpend").textContent = `${calc.seedSpendWls.toFixed(2)} WLs`;
+
+        const netEl = document.getElementById("posPreviewNet");
+        netEl.textContent = `${sign}${Math.abs(calc.netProfitWls).toFixed(2)} WLs`;
+        netEl.className = "result-main " + (calc.netProfitWls >= 0 ? "profit-pos" : "profit-neg");
+        document.getElementById("posPreviewNetLocks").textContent = `Lock Breakdown: ${sign}${netLocks.text}`;
+      }
+
+      function handlePosSaleSubmit(e) {
+        e.preventDefault();
+        const itemId = document.getElementById("posItemSelect").value;
+        const item = state.items.find((i) => i.id === itemId);
+        if (!item) return;
+
+        const saleDate = document.getElementById("posSaleDate").value || getTodayIsoDate();
+        const calc = computePosSaleNumbers();
+        if (calc.sold <= 0) {
+          showToast("Enter a valid block quantity sold greater than 0.", "err");
+          return;
+        }
+
+        const note = document.getElementById("posBuyerNote").value.trim() || "Farmable Sale";
+
+        const record = {
+          id: "sale_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          date: saleDate,
+          itemId: item.id,
+          itemName: item.name,
+          harvestedBlocks: calc.harvested,
+          soldBlocks: calc.sold,
+          rateMode: calc.rateMode,
+          rateValue: calc.rateValue,
+          earnedWls: calc.earnedWls,
+          seedSpendWls: calc.seedSpendWls,
+          netProfitWls: calc.netProfitWls,
+          note
+        };
+
+        state.sales.unshift(record);
+        // Deduct sold blocks from item stock if available
+        item.blockStock = Math.max(0, item.blockStock - calc.sold);
+        item.lastUpdated = formatShortTimestamp();
+
+        addHistoryLog(`POS Sale: sold ${calc.sold} ${item.name} blocks for ${calc.earnedWls.toFixed(2)} WLs (Seed cost: ${calc.seedSpendWls.toFixed(2)} WLs, Net: ${calc.netProfitWls >= 0 ? "+" : ""}${calc.netProfitWls.toFixed(2)} WLs).`);
+        persistAll();
+
+        document.getElementById("posBuyerNote").value = "";
+        renderCatalog();
+        renderSalesDashboard();
+        showToast(`Recorded ${item.name} sale (${calc.earnedWls.toFixed(2)} WLs earned)!`);
+      }
+
+      function getPeriodKey(dateStr, granularity) {
+        const parts = (dateStr || getTodayIsoDate()).split("-");
+        const y = parseInt(parts[0], 10) || new Date().getFullYear();
+        const m = parseInt(parts[1], 10) || 1;
+        const d = parseInt(parts[2], 10) || 1;
+
+        if (granularity === "year") {
+          return `${y}`;
+        }
+        if (granularity === "month") {
+          return `${y}-${String(m).padStart(2, "0")}`;
+        }
+        if (granularity === "week") {
+          const dt = new Date(Date.UTC(y, m - 1, d));
+          const dayNum = dt.getUTCDay() || 7;
+          dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
+          const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+          const weekNo = Math.ceil((((dt - yearStart) / 86400000) + 1) / 7);
+          return `${dt.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+        }
+        return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      }
+
+      function renderSalesDashboard() {
+        let totalEarned = 0;
+        let totalSeedSpend = 0;
+        let totalBlocksSold = 0;
+        let totalHarvested = 0;
+
+        state.sales.forEach((s) => {
+          totalEarned += Number(s.earnedWls) || 0;
+          totalSeedSpend += Number(s.seedSpendWls) || 0;
+          totalBlocksSold += Number(s.soldBlocks) || 0;
+          totalHarvested += Number(s.harvestedBlocks) || 0;
+        });
+
+        const netProfit = totalEarned - totalSeedSpend;
+        const netSign = netProfit >= 0 ? "+" : "-";
+
+        document.getElementById("kpiTotalSalesWls").textContent = `${totalEarned.toFixed(2)} WLs`;
+        document.getElementById("kpiTotalSalesLocks").textContent = formatLockBreakdown(totalEarned).text;
+
+        document.getElementById("kpiTotalSeedSpendWls").textContent = `${totalSeedSpend.toFixed(2)} WLs`;
+        document.getElementById("kpiTotalSeedSpendLocks").textContent = formatLockBreakdown(totalSeedSpend).text;
+
+        const netKpiEl = document.getElementById("kpiNetProfitWls");
+        netKpiEl.textContent = `${netSign}${Math.abs(netProfit).toFixed(2)} WLs`;
+        netKpiEl.className = "kpi-val " + (netProfit >= 0 ? "profit-pos" : "profit-neg");
+        document.getElementById("kpiNetProfitLocks").textContent = formatSignedLocks(netProfit);
+
+        document.getElementById("kpiTotalBlocksSold").textContent = totalBlocksSold.toLocaleString();
+        document.getElementById("kpiTotalHarvestedTracked").textContent = `Harvested: ${totalHarvested.toLocaleString()} blocks`;
+        document.getElementById("salesCountBadge").textContent = `${state.sales.length} Sale${state.sales.length === 1 ? "" : "s"} Recorded`;
+
+        renderSalesTable();
+        drawSalesChart();
+      }
+
+      function renderSalesTable() {
+        const tbody = document.getElementById("salesLedgerBody");
+        if (!state.sales.length) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="10" style="text-align:center; color:var(--text-muted); padding:20px;">
+                No sales recorded yet. Use the POS form above to log a farmable sale.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = state.sales
+          .map((s) => {
+            const net = Number(s.netProfitWls) || 0;
+            const netClass = net >= 0 ? "profit-pos" : "profit-neg";
+            const sign = net >= 0 ? "+" : "-";
+            return `
+              <tr>
+                <td>${escapeHtml(s.date)}</td>
+                <td><strong>${escapeHtml(s.itemName)}</strong></td>
+                <td>${Number(s.harvestedBlocks).toLocaleString()}</td>
+                <td><strong>${Number(s.soldBlocks).toLocaleString()}</strong></td>
+                <td>${escapeHtml(formatRateDisplay(s.rateMode, s.rateValue))}</td>
+                <td style="color:var(--text-gold); font-family:var(--font-pixel); font-weight:700;">${Number(s.earnedWls).toFixed(2)} WLs</td>
+                <td style="color:var(--text-cyan); font-family:var(--font-pixel);">${Number(s.seedSpendWls).toFixed(2)} WLs</td>
+                <td class="${netClass}" style="font-family:var(--font-pixel); font-weight:700;">${sign}${Math.abs(net).toFixed(2)} WLs</td>
+                <td>${escapeHtml(s.note || "-")}</td>
+                <td>
+                  <button type="button" class="btn btn-danger btn-sm" data-delete-sale="${s.id}" style="padding:4px 8px; font-size:0.74rem;">Delete</button>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        tbody.querySelectorAll("[data-delete-sale]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-delete-sale");
+            state.sales = state.sales.filter((x) => x.id !== id);
+            persistAll();
+            renderSalesDashboard();
+            showToast("Sale record removed.", "warn");
+          });
+        });
+      }
+
+      function drawSalesChart() {
+        const canvas = document.getElementById("salesChartCanvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Aggregate sales by selected granularity (day, week, month, year)
+        const buckets = new Map();
+        // Process in chronological order for chart
+        const ordered = [...state.sales].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+        ordered.forEach((sale) => {
+          const key = getPeriodKey(sale.date, state.chartGranularity);
+          if (!buckets.has(key)) {
+            buckets.set(key, { label: key, salesWls: 0, spendWls: 0 });
+          }
+          const entry = buckets.get(key);
+          entry.salesWls += Number(sale.earnedWls) || 0;
+          entry.spendWls += Number(sale.seedSpendWls) || 0;
+        });
+
+        const series = Array.from(buckets.values());
+
+        // Legend
+        ctx.font = "bold 12px 'Courier New', monospace";
+        ctx.fillStyle = "#ffd464";
+        ctx.fillRect(w - 270, 12, 12, 12);
+        ctx.fillText("Sales Earned (WLs)", w - 252, 22);
+
+        ctx.fillStyle = "#22d3ee";
+        ctx.fillRect(w - 118, 12, 12, 12);
+        ctx.fillText("Seed Spend", w - 100, 22);
+
+        ctx.fillStyle = "#9eb1cc";
+        ctx.fillText(`View: Per ${state.chartGranularity.toUpperCase()}`, 18, 22);
+
+        if (series.length === 0) {
+          ctx.fillStyle = "#9eb1cc";
+          ctx.font = "14px 'Courier New', monospace";
+          ctx.textAlign = "center";
+          ctx.fillText("No sales data to plot yet. Add a POS sale above to see your chart.", w / 2, h / 2);
+          ctx.textAlign = "start";
+          return;
+        }
+
+        const padLeft = 64;
+        const padRight = 24;
+        const padTop = 44;
+        const padBottom = 46;
+        const plotW = w - padLeft - padRight;
+        const plotH = h - padTop - padBottom;
+
+        const maxVal = Math.max(
+          10,
+          ...series.map((d) => Math.max(d.salesWls, d.spendWls))
+        ) * 1.15;
+
+        // Horizontal grid lines & Y-axis labels
+        ctx.strokeStyle = "rgba(255,255,255,0.1)";
+        ctx.lineWidth = 1;
+        ctx.font = "11px 'Courier New', monospace";
+        ctx.fillStyle = "#9eb1cc";
+        ctx.textAlign = "right";
+
+        for (let i = 0; i <= 4; i++) {
+          const ratio = i / 4;
+          const y = padTop + plotH * (1 - ratio);
+          const val = Math.round(maxVal * ratio);
+          ctx.beginPath();
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(w - padRight, y);
+          ctx.stroke();
+          ctx.fillText(`${val} WL`, padLeft - 8, y + 4);
+        }
+
+        // Bars
+        const groupWidth = plotW / series.length;
+        const barWidth = Math.min(34, Math.max(10, groupWidth * 0.34));
+        ctx.textAlign = "center";
+
+        series.forEach((d, idx) => {
+          const centerX = padLeft + groupWidth * idx + groupWidth / 2;
+
+          // Sales bar
+          const salesH = (d.salesWls / maxVal) * plotH;
+          const salesX = centerX - barWidth - 2;
+          const salesY = padTop + plotH - salesH;
+          ctx.fillStyle = "#f5b935";
+          ctx.fillRect(salesX, salesY, barWidth, salesH);
+
+          // Seed spend bar
+          const spendH = (d.spendWls / maxVal) * plotH;
+          const spendX = centerX + 2;
+          const spendY = padTop + plotH - spendH;
+          ctx.fillStyle = "#22d3ee";
+          ctx.fillRect(spendX, spendY, barWidth, spendH);
+
+          // Value label above sales bar
+          if (d.salesWls > 0) {
+            ctx.fillStyle = "#ffd464";
+            ctx.font = "bold 10px 'Courier New', monospace";
+            ctx.fillText(d.salesWls.toFixed(0), salesX + barWidth / 2, Math.max(padTop + 10, salesY - 4));
+          }
+
+          // X-axis label
+          ctx.fillStyle = "#e2ecff";
+          ctx.font = "11px 'Courier New', monospace";
+          ctx.fillText(d.label, centerX, h - 16);
+        });
+
+        ctx.textAlign = "start";
+      }
+
+      /* =========================================================================
+         11. GATE AUTHENTICATION, SESSION PERSISTENCE & BACKUP CONTROLS
+      ========================================================================= */
+      function setAuthenticated(active, saveSession = true) {
+        state.isAuthenticated = active;
+        if (saveSession) {
+          try {
+            localStorage.setItem(STORAGE_KEYS.SESSION, active ? "true" : "false");
+          } catch (_) {}
+        }
+
+        document.getElementById("loginGateScreen").classList.toggle("active", !active);
+        document.getElementById("mainHubWrapper").classList.toggle("unlocked", active);
+
+        if (active) {
+          document.getElementById("lowStockThresholdInput").value = state.settings.lowStockThreshold;
+          renderHistoryLog();
+          populateAllItemDropdowns();
+          renderCatalog();
+          generateTradeBoard();
+          recalculateAllTools();
+          syncPosRateWithSelectedItem();
+          renderSalesDashboard();
+        }
+      }
+
+      function renderHistoryLog() {
+        const container = document.getElementById("priceHistoryList");
+        if (!state.history.length) {
+          container.innerHTML = `<div class="history-entry">No rate modifications recorded yet.</div>`;
+          return;
+        }
+        container.innerHTML = state.history
+          .map(
+            (entry) => `
+              <div class="history-entry">
+                <span class="history-time">${escapeHtml(entry.timestamp)}</span>
+                <span>${escapeHtml(entry.message)}</span>
+              </div>
+            `
+          )
+          .join("");
+      }
+
+      function handleGateLogin(e) {
+        e.preventDefault();
+        const errBox = document.getElementById("gateErrorMsg");
+        const now = Date.now();
+
+        if (state.auth.lockoutUntil && now < state.auth.lockoutUntil) {
+          const secsLeft = Math.ceil((state.auth.lockoutUntil - now) / 1000);
+          errBox.textContent = `Too many failed attempts. Please wait ${secsLeft}s before trying again.`;
+          errBox.classList.add("visible");
+          return;
+        }
+
+        const user = document.getElementById("gateUsername").value.trim();
+        const pass = document.getElementById("gatePassword").value;
+
+        if (user === DEFAULT_CREDENTIALS.username && pass === state.auth.password) {
+          state.auth.failedAttempts = 0;
+          state.auth.lockoutUntil = 0;
+          errBox.classList.remove("visible");
+          document.getElementById("gateLoginForm").reset();
+          setAuthenticated(true, true);
+          persistAll();
+          showToast("Welcome to GROWTOPIA FARMABLE HUB, " + user + "!");
+        } else {
+          state.auth.failedAttempts += 1;
+          if (state.auth.failedAttempts >= 3) {
+            state.auth.lockoutUntil = Date.now() + 20000;
+            state.auth.failedAttempts = 0;
+            errBox.textContent = "Invalid credentials (3 failed attempts). Login locked for 20 seconds.";
+          } else {
+            const remaining = 3 - state.auth.failedAttempts;
+            errBox.textContent = `Invalid username or password. ${remaining} attempt(s) remaining before cooldown.`;
+          }
+          errBox.classList.add("visible");
+          persistAll();
+        }
+      }
+
+      function exportBackupJson() {
+        const payload = {
+          app: "Growtopia Farmable Hub",
+          creator: "AlphaIbarra",
+          exportedAt: new Date().toISOString(),
+          settings: state.settings,
+          items: state.items,
+          sales: state.sales,
+          history: state.history
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `growtopia-farmables-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Backup exported as .json file!");
+      }
+
+      function importBackupJson(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          try {
+            const data = JSON.parse(evt.target.result);
+            if (!data || !Array.isArray(data.items) || data.items.length === 0) {
+              throw new Error("Invalid backup structure.");
+            }
+            state.items = data.items;
+            if (Array.isArray(data.sales)) state.sales = data.sales;
+            if (data.settings && typeof data.settings.lowStockThreshold === "number") {
+              state.settings.lowStockThreshold = data.settings.lowStockThreshold;
+              document.getElementById("lowStockThresholdInput").value = state.settings.lowStockThreshold;
+            }
+            if (Array.isArray(data.history)) state.history = data.history;
+
+            addHistoryLog("Imported backup JSON configuration.");
+            persistAll();
+            populateAllItemDropdowns();
+            renderCatalog();
+            recalculateAllTools();
+            generateTradeBoard();
+            renderSalesDashboard();
+            showToast("Backup imported and saved to local storage!");
+          } catch (err) {
+            showToast("Failed to import backup: invalid JSON format.", "err");
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      /* =========================================================================
+         12. EVENT BINDINGS & BOOTSTRAP
+      ========================================================================= */
+      function bindEvents() {
+        document.getElementById("gateLoginForm").addEventListener("submit", handleGateLogin);
+
+        document.getElementById("logoutBtn").addEventListener("click", () => {
+          setAuthenticated(false, true);
+          document.getElementById("gateUsername").focus();
+          showToast("Logged out. Please sign in to view the hub.", "warn");
+        });
+
+        // Navigation Tabs
+        document.querySelectorAll(".nav-tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const targetTab = btn.getAttribute("data-tab");
+            state.activeTab = targetTab;
+            document.querySelectorAll(".nav-tab-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            document.querySelectorAll(".tab-view").forEach((view) => {
+              view.classList.toggle("active", view.id === targetTab);
+            });
+            if (targetTab === "posTab") {
+              renderSalesDashboard();
+            }
+          });
+        });
+
+        // Admin Controls
+        document.getElementById("saveAllBtn").addEventListener("click", () => {
+          persistAll();
+          showToast("All custom rates, stock, sales & settings saved to local storage!");
+        });
+
+        document.getElementById("updateThresholdBtn").addEventListener("click", () => {
+          const val = Math.max(0, parseInt(document.getElementById("lowStockThresholdInput").value, 10) || 0);
+          state.settings.lowStockThreshold = val;
+          addHistoryLog(`Low-stock alert threshold set to ${val} units.`);
+          persistAll();
+          renderCatalog();
+          showToast(`Low-stock threshold updated to ${val} units.`);
+        });
+
+        document.getElementById("changePasswordBtn").addEventListener("click", () => {
+          const newPass = document.getElementById("newAdminPasswordInput").value.trim();
+          if (newPass.length < 6) {
+            showToast("New password must be at least 6 characters.", "err");
+            return;
+          }
+          state.auth.password = newPass;
+          document.getElementById("newAdminPasswordInput").value = "";
+          addHistoryLog("Admin password updated.");
+          persistAll();
+          showToast("Admin password updated and saved!");
+        });
+
+        document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+          state.history = [];
+          persistAll();
+          renderHistoryLog();
+          showToast("Price history log cleared.", "warn");
+        });
+
+        document.getElementById("exportBackupBtn").addEventListener("click", exportBackupJson);
+        document.getElementById("importBackupBtn").addEventListener("click", () => {
+          document.getElementById("importFileInput").click();
+        });
+        document.getElementById("importFileInput").addEventListener("change", (e) => {
+          importBackupJson(e.target.files[0]);
+          e.target.value = "";
+        });
+
+        document.getElementById("resetDefaultsBtn").addEventListener("click", () => {
+          state.items = cloneDefaults();
+          state.settings.lowStockThreshold = 200;
+          document.getElementById("lowStockThresholdInput").value = 200;
+          addHistoryLog("Reset all farmables & settings to factory defaults.");
+          persistAll();
+          populateAllItemDropdowns();
+          renderCatalog();
+          recalculateAllTools();
+          generateTradeBoard();
+          showToast("All rates and stock reset to defaults.", "warn");
+        });
+
+        // Search, Filter, Sort
+        document.getElementById("searchInput").addEventListener("input", (e) => {
+          state.searchQuery = e.target.value;
+          renderCatalog();
+        });
+
+        document.getElementById("tierFilterSelect").addEventListener("change", (e) => {
+          state.tierFilter = e.target.value;
+          renderCatalog();
+        });
+
+        document.getElementById("sortSelect").addEventListener("change", (e) => {
+          state.sortBy = e.target.value;
+          renderCatalog();
+        });
+
+        // Trade Board
+        document.getElementById("tradeFormatSelect").addEventListener("change", (e) => {
+          state.tradeFormat = e.target.value;
+          generateTradeBoard();
+        });
+
+        document.getElementById("copyTradeBoardBtn").addEventListener("click", async () => {
+          const text = document.getElementById("tradeBoardOutput").value;
+          try {
+            await navigator.clipboard.writeText(text);
+            showToast("Trade board price list copied to clipboard!");
+          } catch (_) {
+            const ta = document.getElementById("tradeBoardOutput");
+            ta.select();
+            document.execCommand("copy");
+            showToast("Trade board price list copied!");
+          }
+        });
+
+        // Calculators
+        document.getElementById("calcItemSelect").addEventListener("change", (e) => {
+          selectItemForCalculators(e.target.value, false);
+        });
+
+        document.getElementById("calcBlockQty").addEventListener("input", updateMainPriceCalculator);
+        document.getElementById("calcSeedQty").addEventListener("input", updateMainPriceCalculator);
+
+        document.querySelectorAll("[data-quick-blocks]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.getElementById("calcBlockQty").value = btn.getAttribute("data-quick-blocks");
+            updateMainPriceCalculator();
+          });
+        });
+
+        document.getElementById("loadStockToCalcBtn").addEventListener("click", () => {
+          const item = state.items.find((i) => i.id === state.selectedItemId);
+          if (!item) return;
+          document.getElementById("calcBlockQty").value = item.blockStock;
+          document.getElementById("calcSeedQty").value = item.seedStock;
+          updateMainPriceCalculator();
+          showToast(`Loaded ${item.name} stock (${item.blockStock}B, ${item.seedStock}S).`);
+        });
+
+        document.getElementById("convAmountInput").addEventListener("input", updateLockConverter);
+        document.getElementById("convUnitSelect").addEventListener("change", updateLockConverter);
+
+        ["profitSeedsInput", "gemsPerWlInput", "avgBlocksPerTreeInput", "seedDropRateInput"].forEach((id) => {
+          document.getElementById(id).addEventListener("input", updateProfitEstimator);
+        });
+
+        document.getElementById("breakBlocksInput").addEventListener("input", updateBreakTimeCounter);
+        document.getElementById("hitsPerSecInput").addEventListener("input", (e) => {
+          document.getElementById("hitsPerSecSlider").value = e.target.value;
+          updateBreakTimeCounter();
+        });
+        document.getElementById("hitsPerSecSlider").addEventListener("input", (e) => {
+          document.getElementById("hitsPerSecInput").value = e.target.value;
+          updateBreakTimeCounter();
+        });
+
+        // POS Form & Graph Events
+        document.getElementById("posSaleDate").value = getTodayIsoDate();
+        document.getElementById("posItemSelect").addEventListener("change", syncPosRateWithSelectedItem);
+        ["posHarvestedBlocks", "posSoldBlocks", "posRateMode", "posRateValue", "posSeedsSpentWls"].forEach((id) => {
+          document.getElementById(id).addEventListener("input", updatePosPreview);
+          document.getElementById(id).addEventListener("change", updatePosPreview);
+        });
+
+        document.getElementById("posSaleForm").addEventListener("submit", handlePosSaleSubmit);
+
+        document.querySelectorAll(".gran-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.chartGranularity = btn.getAttribute("data-gran");
+            document.querySelectorAll(".gran-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            drawSalesChart();
+          });
+        });
+
+        document.getElementById("clearSalesBtn").addEventListener("click", () => {
+          state.sales = [];
+          persistAll();
+          renderSalesDashboard();
+          showToast("All recorded sales cleared.", "warn");
+        });
+      }
+
+      function init() {
+        loadStateFromStorage();
+        updateLiveClock();
+        setInterval(updateLiveClock, 1000);
+        bindEvents();
+        setAuthenticated(state.isAuthenticated, false);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
