@@ -2101,13 +2101,13 @@
          1. DEFAULT DATA & CONSTANTS
       ========================================================================= */
       const STORAGE_KEYS = {
-        ITEMS: "gt_farmable_items_v4",
-        SETTINGS: "gt_farmable_settings_v4",
-        HISTORY: "gt_farmable_history_v4",
-        AUTH: "gt_farmable_auth_v4",
-        SESSION: "gt_farmable_session_unlocked_v4",
-        SALES: "gt_farmable_sales_v4",
-        FARMS: "gt_farmable_farms_v4"
+        ITEMS: "gt_farmable_items_v5",
+        SETTINGS: "gt_farmable_settings_v5",
+        HISTORY: "gt_farmable_history_v5",
+        AUTH: "gt_farmable_auth_v5",
+        SESSION: "gt_farmable_session_unlocked_v5",
+        SALES: "gt_farmable_sales_v5",
+        FARMS: "gt_farmable_farms_v5"
       };
 
       const DEFAULT_CREDENTIALS = {
@@ -2216,7 +2216,7 @@
           if (savedItems) {
             const parsed = JSON.parse(savedItems);
             state.items = Array.isArray(parsed) && parsed.length === DEFAULT_ITEMS.length
-              ? parsed.map((it) => Object.assign({ growHours: 48 }, it))
+              ? parsed.map((it) => Object.assign({ growHours: 48, seedStock: 0 }, it))
               : cloneDefaults();
           } else {
             state.items = cloneDefaults();
@@ -2822,6 +2822,11 @@
                 <input type="number" step="1" min="0" data-field="blockStock" data-id="${item.id}" value="${item.blockStock}" />
               </div>
               <div>
+                <label>Seed Stock Qty</label>
+                <input type="number" step="1" min="0" data-field="seedStock" data-id="${item.id}" value="${item.seedStock}" />
+              </div>
+
+              <div style="grid-column: 1 / -1;">
                 <label>Grow Time (Hours)</label>
                 <input type="number" step="1" min="1" data-field="growHours" data-id="${item.id}" value="${item.growHours}" />
               </div>
@@ -3519,7 +3524,7 @@
             if (!data || !Array.isArray(data.items) || data.items.length === 0) {
               throw new Error("Invalid backup structure.");
             }
-            state.items = data.items.map((it) => Object.assign({ growHours: 48 }, it));
+            state.items = data.items.map((it) => Object.assign({ growHours: 48, seedStock: 0 }, it));
             if (Array.isArray(data.sales)) state.sales = data.sales;
             if (Array.isArray(data.farms)) state.farms = data.farms;
             if (data.settings && typeof data.settings === "object") {
