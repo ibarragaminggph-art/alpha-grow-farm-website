@@ -276,6 +276,13 @@
         var(--shadow-pixel);
     }
 
+    .gt-panel-cyan {
+      border-color: var(--border-cyan);
+      box-shadow:
+        inset 0 0 0 2px rgba(34, 211, 238, 0.15),
+        var(--shadow-pixel);
+    }
+
     /* Header */
     .top-header {
       display: flex;
@@ -373,6 +380,21 @@
       padding: 7px 11px;
       border-radius: 5px;
       text-transform: uppercase;
+    }
+
+    .ready-alert-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(47, 214, 123, 0.22);
+      border: 2px solid var(--border-emerald);
+      color: var(--text-emerald);
+      font-family: var(--font-pixel);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 5px;
+      cursor: pointer;
     }
 
     .pulse-dot {
@@ -658,6 +680,7 @@
     input[type="number"],
     input[type="password"],
     input[type="date"],
+    input[type="datetime-local"],
     select,
     textarea {
       width: 100%;
@@ -839,6 +862,12 @@
       border: 1px solid rgba(255, 255, 255, 0.16);
     }
 
+    .badge-grow {
+      background: rgba(47, 214, 123, 0.14);
+      color: var(--text-emerald);
+      border: 1px solid rgba(47, 214, 123, 0.3);
+    }
+
     .badge-low {
       background: rgba(255, 107, 107, 0.2);
       color: #ff8787;
@@ -947,8 +976,21 @@
       gap: 10px;
     }
 
+    .calc-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 820px) {
+      .calc-grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
     @media (max-width: 680px) {
-      .calc-grid-3 {
+      .calc-grid-3,
+      .calc-grid-4 {
         grid-template-columns: 1fr;
       }
     }
@@ -1052,10 +1094,124 @@
       color: #e6f4ff;
     }
 
+    /* Tree Growth Countdown & Ready Alerts Section */
+    .growth-section {
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .ready-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(47, 214, 123, 0.16);
+      border: 2px solid var(--border-emerald);
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      color: var(--text-emerald);
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .ready-banner.has-ready {
+      display: flex;
+    }
+
+    .farm-timers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .farm-timer-card {
+      background: rgba(10, 16, 28, 0.92);
+      border: 2px solid #354c70;
+      border-radius: 6px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .farm-timer-card.ready-harvest {
+      border-color: var(--border-emerald);
+      background: rgba(14, 38, 25, 0.94);
+      box-shadow: 0 0 0 2px rgba(47, 214, 123, 0.25), 0 0 18px rgba(47, 214, 123, 0.16);
+    }
+
+    .farm-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .farm-world-name {
+      font-family: var(--font-pixel);
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .status-tag {
+      font-family: var(--font-pixel);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .status-growing {
+      background: rgba(34, 211, 238, 0.15);
+      color: var(--text-cyan);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+
+    .status-ready {
+      background: rgba(47, 214, 123, 0.25);
+      color: var(--text-emerald);
+      border: 1px solid var(--border-emerald);
+    }
+
+    .countdown-readout {
+      font-family: var(--font-pixel);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-gold);
+    }
+
+    .farm-timer-card.ready-harvest .countdown-readout {
+      color: var(--text-emerald);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #22d3ee, #f5b935);
+      transition: width 0.35s ease;
+    }
+
+    .farm-timer-card.ready-harvest .progress-fill {
+      background: linear-gradient(90deg, #2fd67b, #70e052);
+    }
+
     /* POS & Sales Ledger Layout */
     .pos-layout-grid {
       display: grid;
-      grid-template-columns: 1.1fr 1.25fr;
+      grid-template-columns: 1.15fr 1.2fr;
       gap: 18px;
       align-items: start;
       margin-bottom: 18px;
@@ -1185,22 +1341,22 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 0.82rem;
-      min-width: 780px;
+      min-width: 960px;
     }
 
     table.sales-table th {
       background: rgba(245, 185, 53, 0.14);
       color: var(--text-gold);
       font-family: var(--font-pixel);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       text-align: left;
-      padding: 10px 10px;
+      padding: 10px 9px;
       border-bottom: 2px solid rgba(245, 185, 53, 0.35);
       white-space: nowrap;
     }
 
     table.sales-table td {
-      padding: 9px 10px;
+      padding: 8px 9px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       color: var(--text-main);
       vertical-align: middle;
@@ -1208,6 +1364,13 @@
 
     table.sales-table tr:hover td {
       background: rgba(255, 255, 255, 0.03);
+    }
+
+    .table-inline-input,
+    .table-inline-select {
+      padding: 5px 6px !important;
+      font-size: 0.78rem !important;
+      min-width: 72px;
     }
 
     input[type="range"] {
@@ -1292,7 +1455,7 @@
 
     .empty-state {
       text-align: center;
-      padding: 32px 16px;
+      padding: 28px 16px;
       color: var(--text-muted);
       background: rgba(0, 0, 0, 0.25);
       border-radius: 6px;
@@ -1379,7 +1542,7 @@
         </div>
         <div class="brand-title">
           <h1>GROWTOPIA FARMABLE HUB</h1>
-          <p>Live Market Rates, Lock Calculator, Farming Profit Estimator &amp; Farmable POS</p>
+          <p>Live Market Rates, Tree Growth Timers, Lock Calculator &amp; Editable POS</p>
           <span class="creator-credit">Made by: AlphaIbarra</span>
         </div>
       </div>
@@ -1389,6 +1552,10 @@
           <div class="clock-date" id="liveDate">Loading date...</div>
           <div class="clock-time" id="liveTime">--:--:-- --</div>
         </div>
+
+        <button type="button" class="ready-alert-pill" id="headerReadyAlertBtn" title="Jump to Tree Growth Timers">
+          <span>🌳 Ready: <strong id="headerReadyCount">0</strong></span>
+        </button>
 
         <div class="admin-badge" id="adminBadge">
           <span class="pulse-dot"></span>
@@ -1410,9 +1577,55 @@
     </nav>
 
     <!-- =======================================================================
-         TAB 1: FARMABLES, ADMIN PANEL & CALCULATORS
+         TAB 1: FARMABLES, ADMIN PANEL, GROWTH TIMERS & CALCULATORS
     ======================================================================== -->
     <div class="tab-view active" id="hubTab">
+      <!-- Real-Time Tree Growth Countdowns & Ready-to-Harvest Alerts -->
+      <section class="gt-panel gt-panel-cyan growth-section" id="treeGrowthSection" aria-label="Tree Growth Countdowns">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" style="color:var(--text-cyan);">REAL-TIME TREE GROWTH COUNTDOWNS &amp; HARVEST ALERTS</h2>
+            <p class="helper-text">Tracks planted farm worlds in real time. Alerts highlight ready worlds and can play a chime when mature.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--text-main); cursor:pointer;">
+              <input type="checkbox" id="harvestSoundToggle" checked />
+              <span>Ready Alert Chime</span>
+            </label>
+            <button type="button" class="btn btn-blue btn-sm" id="testChimeBtn">Test Chime</button>
+          </div>
+        </div>
+
+        <div class="ready-banner" id="readyHarvestBanner">
+          <span id="readyBannerText">🌳 Harvest Alert: Farm world(s) ready to harvest!</span>
+          <button type="button" class="btn btn-emerald btn-sm" id="ackReadyBannerBtn">Acknowledge Alerts</button>
+        </div>
+
+        <form id="addFarmWorldForm" class="calc-grid-4">
+          <div class="field-group">
+            <label for="farmWorldNameInput">Farm World Name</label>
+            <input type="text" id="farmWorldNameInput" placeholder="e.g. FARMGRID1" required />
+          </div>
+          <div class="field-group">
+            <label for="farmItemSelect">Farmable Seed</label>
+            <select id="farmItemSelect"></select>
+          </div>
+          <div class="field-group">
+            <label for="farmPlantedAtInput">Planted Date &amp; Time</label>
+            <input type="datetime-local" id="farmPlantedAtInput" required />
+          </div>
+          <div class="field-group">
+            <label for="farmSeedCountInput">Seeds Planted</label>
+            <div style="display:flex; gap:6px;">
+              <input type="number" id="farmSeedCountInput" min="1" step="1" value="2000" required />
+              <button type="submit" class="btn btn-emerald btn-sm" style="white-space:nowrap;">+ Add</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="farm-timers-grid" id="farmTimersGrid"></div>
+      </section>
+
       <!-- Admin Control Panel -->
       <section class="gt-panel gt-panel-emerald admin-panel" id="adminControlPanel" aria-label="Admin Control Panel">
         <div class="admin-panel-header">
@@ -1450,16 +1663,16 @@
               </div>
               <button type="button" class="btn btn-gold btn-sm" id="changePasswordBtn">Update Password</button>
             </div>
-            <p class="helper-text">Login session, custom rates, and POS sales records persist across browser refreshes.</p>
+            <p class="helper-text">Login session, farm timers, custom rates, and POS sales persist across refreshes.</p>
           </div>
 
           <div class="admin-box">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <h3 style="margin-bottom:0;">Price &amp; Stock Change History</h3>
+              <h3 style="margin-bottom:0;">Price, Timer &amp; Stock Log</h3>
               <button type="button" class="btn btn-dark btn-sm" id="clearHistoryBtn" style="padding:3px 8px; font-size:0.72rem;">Clear Log</button>
             </div>
             <div class="history-log-list" id="priceHistoryList">
-              <div class="history-entry">No rate modifications recorded yet.</div>
+              <div class="history-entry">No modifications recorded yet.</div>
             </div>
           </div>
         </div>
@@ -1753,9 +1966,10 @@
 
             <div class="calc-grid-2" style="margin-bottom:12px;">
               <div class="field-group">
-                <label for="posRateMode">Sell Rate Mode</label>
+                <label for="posRateMode">Sell Rate Mode (Customizable)</label>
                 <select id="posRateMode">
                   <option value="per_wl">Blocks per 1 WL (e.g. 72/1 WL)</option>
+                  <option value="per_dl">Blocks per 1 DL (e.g. 200/1 DL)</option>
                   <option value="wl_each">WLs per Block (e.g. 0.5 WL each)</option>
                 </select>
               </div>
@@ -1792,6 +2006,10 @@
               <strong id="posPreviewHarvestVsSold">700 harvested / 500 sold</strong>
             </div>
             <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:6px;">
+              <span style="color:var(--text-muted);">Active Sell Rate:</span>
+              <strong id="posPreviewRateText" style="color:var(--text-gold);">72 / 1 WL</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:6px;">
               <span style="color:var(--text-muted);">Seed Cost Spent:</span>
               <strong id="posPreviewSeedSpend" style="color:var(--text-cyan);">15.00 WLs</strong>
             </div>
@@ -1824,10 +2042,13 @@
         </div>
       </section>
 
-      <!-- All Recorded Sales Ledger -->
+      <!-- All Recorded Sales Ledger (Inline Editable Sell Rate Mode & Values) -->
       <section class="gt-panel pos-panel">
         <div class="section-header">
-          <h2 class="section-title">RECORDED FARMABLE SALES LEDGER</h2>
+          <div>
+            <h2 class="section-title">RECORDED FARMABLE SALES LEDGER (INLINE EDITABLE)</h2>
+            <p class="helper-text">Edit any sale's Sell Rate Mode, Rate Value, Blocks Sold, Seed Spend, or Note directly in the table.</p>
+          </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <span class="stat-pill" id="salesCountBadge">0 Sales Recorded</span>
             <button type="button" class="btn btn-danger btn-sm" id="clearSalesBtn">Clear All Sales</button>
@@ -1842,7 +2063,8 @@
                 <th>Farmable</th>
                 <th>Harvested</th>
                 <th>Sold</th>
-                <th>Rate</th>
+                <th>Sell Rate Mode</th>
+                <th>Rate Value</th>
                 <th>Earned</th>
                 <th>Seed Spend</th>
                 <th>Net Profit</th>
@@ -1852,7 +2074,7 @@
             </thead>
             <tbody id="salesLedgerBody">
               <tr>
-                <td colspan="10" style="text-align:center; color:var(--text-muted); padding:20px;">
+                <td colspan="11" style="text-align:center; color:var(--text-muted); padding:20px;">
                   No sales recorded yet. Use the POS form above to log a farmable sale.
                 </td>
               </tr>
@@ -1879,12 +2101,13 @@
          1. DEFAULT DATA & CONSTANTS
       ========================================================================= */
       const STORAGE_KEYS = {
-        ITEMS: "gt_farmable_items_v3",
-        SETTINGS: "gt_farmable_settings_v3",
-        HISTORY: "gt_farmable_history_v3",
-        AUTH: "gt_farmable_auth_v3",
-        SESSION: "gt_farmable_session_unlocked_v3",
-        SALES: "gt_farmable_sales_v3"
+        ITEMS: "gt_farmable_items_v4",
+        SETTINGS: "gt_farmable_settings_v4",
+        HISTORY: "gt_farmable_history_v4",
+        AUTH: "gt_farmable_auth_v4",
+        SESSION: "gt_farmable_session_unlocked_v4",
+        SALES: "gt_farmable_sales_v4",
+        FARMS: "gt_farmable_farms_v4"
       };
 
       const DEFAULT_CREDENTIALS = {
@@ -1892,24 +2115,24 @@
         password: "thegreatalpha1814"
       };
 
-      // Exact 15 Pre-loaded Growtopia Farmables with distinct, customizable rates
+      // 15 Pre-loaded Growtopia Farmables with default growth hours (customizable per item)
       const DEFAULT_ITEMS = [
-        { id: "venus-guytrap", name: "Venus Guytrap", category: "Mid Rarity", rarity: 41, hits: 6, blockRateMode: "per_wl", blockRateValue: 95, seedRateMode: "per_wl", seedRateValue: 28, blockStock: 1400, seedStock: 420, colorPrimary: "#2f9e44", colorSecondary: "#e03131", lastUpdated: "Default Preset" },
-        { id: "hanging-guytrap", name: "Hanging Guytrap", category: "Mid Rarity", rarity: 41, hits: 6, blockRateMode: "per_wl", blockRateValue: 82, seedRateMode: "per_wl", seedRateValue: 24, blockStock: 850, seedStock: 260, colorPrimary: "#37b24d", colorSecondary: "#f03e3e", lastUpdated: "Default Preset" },
-        { id: "golden-block", name: "Golden Block", category: "Mid Rarity", rarity: 41, hits: 20, blockRateMode: "per_wl", blockRateValue: 38, seedRateMode: "per_wl", seedRateValue: 14, blockStock: 600, seedStock: 180, colorPrimary: "#fcc419", colorSecondary: "#fff3bf", lastUpdated: "Default Preset" },
-        { id: "fish-tank", name: "Fish Tank", category: "Mid Rarity", rarity: 42, hits: 3, blockRateMode: "per_wl", blockRateValue: 115, seedRateMode: "per_wl", seedRateValue: 36, blockStock: 2400, seedStock: 650, colorPrimary: "#22b8cf", colorSecondary: "#ff922b", lastUpdated: "Default Preset" },
-        { id: "lovewillows-lace", name: "Lovewillow's Lace", category: "Mid Rarity", rarity: 42, hits: 3, blockRateMode: "per_wl", blockRateValue: 74, seedRateMode: "per_wl", seedRateValue: 22, blockStock: 500, seedStock: 150, colorPrimary: "#f06595", colorSecondary: "#ffdeeb", lastUpdated: "Default Preset" },
-        { id: "pepper-tree", name: "Pepper Tree", category: "Mid Rarity", rarity: 47, hits: 4, blockRateMode: "per_wl", blockRateValue: 108, seedRateMode: "per_wl", seedRateValue: 32, blockStock: 3200, seedStock: 950, colorPrimary: "#e8590c", colorSecondary: "#40c057", lastUpdated: "Default Preset" },
-        { id: "pinball-bumper", name: "Pinball Bumper", category: "Mid Rarity", rarity: 53, hits: 7, blockRateMode: "per_wl", blockRateValue: 62, seedRateMode: "per_wl", seedRateValue: 19, blockStock: 1100, seedStock: 310, colorPrimary: "#7950f2", colorSecondary: "#ffd43b", lastUpdated: "Default Preset" },
-        { id: "treasure-chest", name: "Treasure Chest", category: "Mid Rarity", rarity: 55, hits: 10, blockRateMode: "per_wl", blockRateValue: 48, seedRateMode: "per_wl", seedRateValue: 15, blockStock: 450, seedStock: 140, colorPrimary: "#a66321", colorSecondary: "#ffd43b", lastUpdated: "Default Preset" },
+        { id: "venus-guytrap", name: "Venus Guytrap", category: "Mid Rarity", rarity: 41, hits: 6, growHours: 36, blockRateMode: "per_wl", blockRateValue: 95, seedRateMode: "per_wl", seedRateValue: 28, blockStock: 1400, seedStock: 420, colorPrimary: "#2f9e44", colorSecondary: "#e03131", lastUpdated: "Default Preset" },
+        { id: "hanging-guytrap", name: "Hanging Guytrap", category: "Mid Rarity", rarity: 41, hits: 6, growHours: 36, blockRateMode: "per_wl", blockRateValue: 82, seedRateMode: "per_wl", seedRateValue: 24, blockStock: 850, seedStock: 260, colorPrimary: "#37b24d", colorSecondary: "#f03e3e", lastUpdated: "Default Preset" },
+        { id: "golden-block", name: "Golden Block", category: "Mid Rarity", rarity: 41, hits: 20, growHours: 48, blockRateMode: "per_wl", blockRateValue: 38, seedRateMode: "per_wl", seedRateValue: 14, blockStock: 600, seedStock: 180, colorPrimary: "#fcc419", colorSecondary: "#fff3bf", lastUpdated: "Default Preset" },
+        { id: "fish-tank", name: "Fish Tank", category: "Mid Rarity", rarity: 42, hits: 3, growHours: 29, blockRateMode: "per_wl", blockRateValue: 115, seedRateMode: "per_wl", seedRateValue: 36, blockStock: 2400, seedStock: 650, colorPrimary: "#22b8cf", colorSecondary: "#ff922b", lastUpdated: "Default Preset" },
+        { id: "lovewillows-lace", name: "Lovewillow's Lace", category: "Mid Rarity", rarity: 42, hits: 3, growHours: 30, blockRateMode: "per_wl", blockRateValue: 74, seedRateMode: "per_wl", seedRateValue: 22, blockStock: 500, seedStock: 150, colorPrimary: "#f06595", colorSecondary: "#ffdeeb", lastUpdated: "Default Preset" },
+        { id: "pepper-tree", name: "Pepper Tree", category: "Mid Rarity", rarity: 47, hits: 4, growHours: 29, blockRateMode: "per_wl", blockRateValue: 108, seedRateMode: "per_wl", seedRateValue: 32, blockStock: 3200, seedStock: 950, colorPrimary: "#e8590c", colorSecondary: "#40c057", lastUpdated: "Default Preset" },
+        { id: "pinball-bumper", name: "Pinball Bumper", category: "Mid Rarity", rarity: 53, hits: 7, growHours: 48, blockRateMode: "per_wl", blockRateValue: 62, seedRateMode: "per_wl", seedRateValue: 19, blockStock: 1100, seedStock: 310, colorPrimary: "#7950f2", colorSecondary: "#ffd43b", lastUpdated: "Default Preset" },
+        { id: "treasure-chest", name: "Treasure Chest", category: "Mid Rarity", rarity: 55, hits: 10, growHours: 72, blockRateMode: "per_wl", blockRateValue: 48, seedRateMode: "per_wl", seedRateValue: 15, blockStock: 450, seedStock: 140, colorPrimary: "#a66321", colorSecondary: "#ffd43b", lastUpdated: "Default Preset" },
 
-        { id: "laser-grid", name: "Laser Grid", category: "High Rarity", rarity: 68, hits: 5, blockRateMode: "per_wl", blockRateValue: 72, seedRateMode: "per_wl", seedRateValue: 21, blockStock: 4200, seedStock: 1200, colorPrimary: "#15aabf", colorSecondary: "#3bc9db", lastUpdated: "Default Preset" },
-        { id: "high-tech-block", name: "High Tech Block", category: "High Rarity", rarity: 69, hits: 9, blockRateMode: "per_wl", blockRateValue: 58, seedRateMode: "per_wl", seedRateValue: 17, blockStock: 1300, seedStock: 390, colorPrimary: "#495057", colorSecondary: "#51cf66", lastUpdated: "Default Preset" },
-        { id: "roshambo-block", name: "Roshambo Block", category: "High Rarity", rarity: 71, hits: 10, blockRateMode: "per_wl", blockRateValue: 52, seedRateMode: "per_wl", seedRateValue: 16, blockStock: 750, seedStock: 210, colorPrimary: "#fab005", colorSecondary: "#339af0", lastUpdated: "Default Preset" },
-        { id: "chandelier", name: "Chandelier", category: "High Rarity", rarity: 87, hits: 7, blockRateMode: "per_wl", blockRateValue: 44, seedRateMode: "per_wl", seedRateValue: 13, blockStock: 2800, seedStock: 820, colorPrimary: "#ffe066", colorSecondary: "#f59f00", lastUpdated: "Default Preset" },
-        { id: "sorcerer-stone", name: "Sorcerer Stone", category: "High Rarity", rarity: 87, hits: 8, blockRateMode: "per_wl", blockRateValue: 41, seedRateMode: "per_wl", seedRateValue: 11, blockStock: 920, seedStock: 245, colorPrimary: "#ae3ec9", colorSecondary: "#e599f7", lastUpdated: "Default Preset" },
-        { id: "magic-bell", name: "Magic Bell", category: "High Rarity", rarity: 95, hits: 10, blockRateMode: "per_wl", blockRateValue: 33, seedRateMode: "per_wl", seedRateValue: 9, blockStock: 680, seedStock: 190, colorPrimary: "#f76707", colorSecondary: "#ffe066", lastUpdated: "Default Preset" },
-        { id: "clouds-background", name: "Clouds Background", category: "High Rarity", rarity: 119, hits: 10, blockRateMode: "per_wl", blockRateValue: 23, seedRateMode: "per_wl", seedRateValue: 7, blockStock: 350, seedStock: 110, colorPrimary: "#74c0fc", colorSecondary: "#ffffff", lastUpdated: "Default Preset" }
+        { id: "laser-grid", name: "Laser Grid", category: "High Rarity", rarity: 68, hits: 5, growHours: 85, blockRateMode: "per_wl", blockRateValue: 72, seedRateMode: "per_wl", seedRateValue: 21, blockStock: 4200, seedStock: 1200, colorPrimary: "#15aabf", colorSecondary: "#3bc9db", lastUpdated: "Default Preset" },
+        { id: "high-tech-block", name: "High Tech Block", category: "High Rarity", rarity: 69, hits: 9, growHours: 96, blockRateMode: "per_wl", blockRateValue: 58, seedRateMode: "per_wl", seedRateValue: 17, blockStock: 1300, seedStock: 390, colorPrimary: "#495057", colorSecondary: "#51cf66", lastUpdated: "Default Preset" },
+        { id: "roshambo-block", name: "Roshambo Block", category: "High Rarity", rarity: 71, hits: 10, growHours: 96, blockRateMode: "per_wl", blockRateValue: 52, seedRateMode: "per_wl", seedRateValue: 16, blockStock: 750, seedStock: 210, colorPrimary: "#fab005", colorSecondary: "#339af0", lastUpdated: "Default Preset" },
+        { id: "chandelier", name: "Chandelier", category: "High Rarity", rarity: 87, hits: 7, growHours: 168, blockRateMode: "per_wl", blockRateValue: 44, seedRateMode: "per_wl", seedRateValue: 13, blockStock: 2800, seedStock: 820, colorPrimary: "#ffe066", colorSecondary: "#f59f00", lastUpdated: "Default Preset" },
+        { id: "sorcerer-stone", name: "Sorcerer Stone", category: "High Rarity", rarity: 87, hits: 8, growHours: 120, blockRateMode: "per_wl", blockRateValue: 41, seedRateMode: "per_wl", seedRateValue: 11, blockStock: 920, seedStock: 245, colorPrimary: "#ae3ec9", colorSecondary: "#e599f7", lastUpdated: "Default Preset" },
+        { id: "magic-bell", name: "Magic Bell", category: "High Rarity", rarity: 95, hits: 10, growHours: 224, blockRateMode: "per_wl", blockRateValue: 33, seedRateMode: "per_wl", seedRateValue: 9, blockStock: 680, seedStock: 190, colorPrimary: "#f76707", colorSecondary: "#ffe066", lastUpdated: "Default Preset" },
+        { id: "clouds-background", name: "Clouds Background", category: "High Rarity", rarity: 119, hits: 10, growHours: 192, blockRateMode: "per_wl", blockRateValue: 23, seedRateMode: "per_wl", seedRateValue: 7, blockStock: 350, seedStock: 110, colorPrimary: "#74c0fc", colorSecondary: "#ffffff", lastUpdated: "Default Preset" }
       ];
 
       /* =========================================================================
@@ -1918,8 +2141,10 @@
       let state = {
         items: [],
         sales: [],
+        farms: [],
         settings: {
-          lowStockThreshold: 200
+          lowStockThreshold: 200,
+          harvestChimeEnabled: true
         },
         history: [],
         auth: {
@@ -1937,11 +2162,39 @@
         tradeFormat: "discord"
       };
 
+      let audioCtx = null;
+
       /* =========================================================================
          3. STORAGE & INITIALIZATION HELPERS
       ========================================================================= */
       function cloneDefaults() {
         return JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      }
+
+      function createSampleFarms() {
+        const now = Date.now();
+        return [
+          {
+            id: "farm_sample_ready",
+            worldName: "FARMGRID_READY",
+            itemId: "laser-grid",
+            seedCount: 2200,
+            plantedAt: now - 90 * 3600 * 1000,
+            growHours: 85,
+            alerted: false,
+            acknowledged: false
+          },
+          {
+            id: "farm_sample_growing",
+            worldName: "PEPPER_MAIN",
+            itemId: "pepper-tree",
+            seedCount: 2400,
+            plantedAt: now - 10 * 3600 * 1000,
+            growHours: 29,
+            alerted: false,
+            acknowledged: false
+          }
+        ];
       }
 
       function getTodayIsoDate() {
@@ -1952,12 +2205,19 @@
         return `${yyyy}-${mm}-${dd}`;
       }
 
+      function toDatetimeLocalValue(dateObj = new Date()) {
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
+      }
+
       function loadStateFromStorage() {
         try {
           const savedItems = localStorage.getItem(STORAGE_KEYS.ITEMS);
           if (savedItems) {
             const parsed = JSON.parse(savedItems);
-            state.items = Array.isArray(parsed) && parsed.length === DEFAULT_ITEMS.length ? parsed : cloneDefaults();
+            state.items = Array.isArray(parsed) && parsed.length === DEFAULT_ITEMS.length
+              ? parsed.map((it) => Object.assign({ growHours: 48 }, it))
+              : cloneDefaults();
           } else {
             state.items = cloneDefaults();
           }
@@ -1965,9 +2225,16 @@
           const savedSales = localStorage.getItem(STORAGE_KEYS.SALES);
           state.sales = savedSales ? (JSON.parse(savedSales) || []) : [];
 
+          const savedFarms = localStorage.getItem(STORAGE_KEYS.FARMS);
+          if (savedFarms) {
+            state.farms = JSON.parse(savedFarms) || [];
+          } else {
+            state.farms = createSampleFarms();
+          }
+
           const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
           if (savedSettings) {
-            state.settings = Object.assign({ lowStockThreshold: 200 }, JSON.parse(savedSettings));
+            state.settings = Object.assign({ lowStockThreshold: 200, harvestChimeEnabled: true }, JSON.parse(savedSettings));
           }
 
           const savedHistory = localStorage.getItem(STORAGE_KEYS.HISTORY);
@@ -1988,6 +2255,7 @@
           console.error("Storage read error:", err);
           state.items = cloneDefaults();
           state.sales = [];
+          state.farms = createSampleFarms();
           state.isAuthenticated = false;
         }
       }
@@ -1996,6 +2264,7 @@
         try {
           localStorage.setItem(STORAGE_KEYS.ITEMS, JSON.stringify(state.items));
           localStorage.setItem(STORAGE_KEYS.SALES, JSON.stringify(state.sales));
+          localStorage.setItem(STORAGE_KEYS.FARMS, JSON.stringify(state.farms));
           localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
           localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history.slice(0, 60)));
           localStorage.setItem(STORAGE_KEYS.AUTH, JSON.stringify(state.auth));
@@ -2026,17 +2295,20 @@
       }
 
       /* =========================================================================
-         4. GROWTOPIA CURRENCY & RATE MATH
+         4. GROWTOPIA CURRENCY, RATE & TIME MATH
       ========================================================================= */
       function getUnitWlPrice(mode, val) {
         const num = parseFloat(val);
         if (!num || num <= 0) return 0;
-        return mode === "per_wl" ? 1 / num : num;
+        if (mode === "per_wl") return 1 / num;
+        if (mode === "per_dl") return 100 / num;
+        return num; // wl_each
       }
 
       function formatRateDisplay(mode, val) {
         const num = parseFloat(val) || 0;
         if (mode === "per_wl") return `${num} / 1 WL`;
+        if (mode === "per_dl") return `${num} / 1 DL`;
         return `${num} WL${num === 1 ? "" : "s"} each`;
       }
 
@@ -2070,9 +2342,50 @@
         return `${sign}${formatLockBreakdown(Math.abs(netWls)).text}`;
       }
 
+      function formatCountdownDHMS(remainingMs) {
+        if (remainingMs <= 0) return "READY TO HARVEST!";
+        const totalSec = Math.floor(remainingMs / 1000);
+        const days = Math.floor(totalSec / 86400);
+        const hours = Math.floor((totalSec % 86400) / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+
+        const parts = [];
+        if (days > 0) parts.push(`${days}d`);
+        parts.push(`${String(hours).padStart(2, "0")}h`);
+        parts.push(`${String(mins).padStart(2, "0")}m`);
+        parts.push(`${String(secs).padStart(2, "0")}s`);
+        return parts.join(" ");
+      }
+
       /* =========================================================================
-         5. TOAST NOTIFICATIONS & LIVE CLOCK
+         5. AUDIO CHIME, TOASTS & LIVE CLOCK
       ========================================================================= */
+      function playHarvestChime() {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.value = freq;
+            const startTime = audioCtx.currentTime + idx * 0.11;
+            gain.gain.setValueAtTime(0.001, startTime);
+            gain.gain.exponentialRampToValueAtTime(0.12, startTime + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.22);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(startTime);
+            osc.stop(startTime + 0.24);
+          });
+        } catch (_) {}
+      }
+
       function showToast(message, type = "ok") {
         const container = document.getElementById("toastContainer");
         const toast = document.createElement("div");
@@ -2086,7 +2399,7 @@
           toast.style.transform = "translateY(10px)";
           toast.style.transition = "all 0.2s ease";
           setTimeout(() => toast.remove(), 220);
-        }, 3200);
+        }, 3400);
       }
 
       function escapeHtml(str) {
@@ -2120,10 +2433,212 @@
         if (liveTime) liveTime.textContent = timeStr;
         if (gateDate) gateDate.textContent = dateStr;
         if (gateTime) gateTime.textContent = timeStr;
+
+        if (state.isAuthenticated) {
+          tickFarmCountdowns(now.getTime());
+        }
       }
 
       /* =========================================================================
-         6. PIXEL SPRITE ICON GENERATOR (OFFLINE SVG)
+         6. REAL-TIME TREE GROWTH COUNTDOWNS & READY-TO-HARVEST ALERTS
+      ========================================================================= */
+      function tickFarmCountdowns(nowMs = Date.now()) {
+        let newlyReadyNames = [];
+        let totalReady = 0;
+        let unackedReady = 0;
+
+        state.farms.forEach((farm) => {
+          const totalMs = Math.max(1, Number(farm.growHours) || 24) * 3600 * 1000;
+          const elapsedMs = nowMs - Number(farm.plantedAt);
+          const remainingMs = Math.max(0, totalMs - elapsedMs);
+          const isReady = remainingMs <= 0;
+
+          if (isReady) {
+            totalReady += 1;
+            if (!farm.alerted) {
+              farm.alerted = true;
+              newlyReadyNames.push(farm.worldName);
+            }
+            if (!farm.acknowledged) {
+              unackedReady += 1;
+            }
+          }
+
+          const cardEl = document.querySelector(`[data-farm-card-id="${farm.id}"]`);
+          if (cardEl) {
+            const pct = Math.min(100, Math.max(0, (elapsedMs / totalMs) * 100));
+            const cdEl = cardEl.querySelector("[data-farm-countdown]");
+            const pctEl = cardEl.querySelector("[data-farm-pct]");
+            const barEl = cardEl.querySelector("[data-farm-bar]");
+            const statusEl = cardEl.querySelector("[data-farm-status]");
+
+            if (cdEl) cdEl.textContent = formatCountdownDHMS(remainingMs);
+            if (pctEl) pctEl.textContent = `${pct.toFixed(1)}% grown`;
+            if (barEl) barEl.style.width = `${pct.toFixed(1)}%`;
+
+            cardEl.classList.toggle("ready-harvest", isReady);
+            if (statusEl) {
+              statusEl.textContent = isReady ? "READY TO HARVEST" : "GROWING";
+              statusEl.className = "status-tag " + (isReady ? "status-ready" : "status-growing");
+            }
+          }
+        });
+
+        const headerCountEl = document.getElementById("headerReadyCount");
+        if (headerCountEl) headerCountEl.textContent = String(totalReady);
+
+        const bannerEl = document.getElementById("readyHarvestBanner");
+        const bannerTextEl = document.getElementById("readyBannerText");
+        if (bannerEl && bannerTextEl) {
+          if (unackedReady > 0) {
+            const readyWorlds = state.farms
+              .filter((f) => {
+                const tot = Math.max(1, Number(f.growHours) || 24) * 3600 * 1000;
+                return (nowMs - Number(f.plantedAt)) >= tot && !f.acknowledged;
+              })
+              .map((f) => f.worldName);
+            bannerTextEl.textContent = `🌳 Harvest Alert: ${readyWorlds.join(", ")} ready to harvest!`;
+            bannerEl.classList.add("has-ready");
+          } else {
+            bannerEl.classList.remove("has-ready");
+          }
+        }
+
+        if (newlyReadyNames.length > 0) {
+          persistAll();
+          if (state.settings.harvestChimeEnabled) {
+            playHarvestChime();
+          }
+          showToast(`🌳 Ready to Harvest: ${newlyReadyNames.join(", ")}!`, "ok");
+        }
+      }
+
+      function renderFarmTimersList() {
+        const grid = document.getElementById("farmTimersGrid");
+        if (!grid) return;
+
+        if (!state.farms.length) {
+          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No active farm worlds tracked yet. Add a world above to start a real-time countdown.</div>`;
+          tickFarmCountdowns();
+          return;
+        }
+
+        const nowMs = Date.now();
+        grid.innerHTML = state.farms
+          .map((farm) => {
+            const item = state.items.find((i) => i.id === farm.itemId) || state.items[0];
+            const itemName = item ? item.name : farm.itemId;
+            const totalMs = Math.max(1, Number(farm.growHours) || 24) * 3600 * 1000;
+            const elapsedMs = nowMs - Number(farm.plantedAt);
+            const remainingMs = Math.max(0, totalMs - elapsedMs);
+            const isReady = remainingMs <= 0;
+            const pct = Math.min(100, Math.max(0, (elapsedMs / totalMs) * 100));
+            const harvestDate = new Date(Number(farm.plantedAt) + totalMs).toLocaleString("en-US", {
+              month: "short",
+              day: "2-digit",
+              hour: "2-digit",
+              minute: "2-digit"
+            });
+
+            return `
+              <div class="farm-timer-card ${isReady ? "ready-harvest" : ""}" data-farm-card-id="${farm.id}">
+                <div class="farm-card-top">
+                  <span class="farm-world-name">${escapeHtml(farm.worldName)}</span>
+                  <span class="status-tag ${isReady ? "status-ready" : "status-growing"}" data-farm-status>
+                    ${isReady ? "READY TO HARVEST" : "GROWING"}
+                  </span>
+                </div>
+                <div style="font-size:0.8rem; color:var(--text-muted);">
+                  Seed: <strong style="color:#ffffff;">${escapeHtml(itemName)}</strong> &bull; ${Number(farm.seedCount).toLocaleString()} seeds
+                </div>
+                <div class="countdown-readout" data-farm-countdown>${formatCountdownDHMS(remainingMs)}</div>
+                <div class="progress-track">
+                  <div class="progress-fill" data-farm-bar style="width:${pct.toFixed(1)}%;"></div>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--text-muted);">
+                  <span data-farm-pct>${pct.toFixed(1)}% grown</span>
+                  <span>Ready: ${escapeHtml(harvestDate)}</span>
+                </div>
+                <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-emerald btn-sm" data-replant-farm="${farm.id}">Harvest &amp; Replant Now</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-delete-farm="${farm.id}">Remove</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        grid.querySelectorAll("[data-replant-farm]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-replant-farm");
+            const farm = state.farms.find((f) => f.id === id);
+            if (!farm) return;
+            const item = state.items.find((i) => i.id === farm.itemId);
+            if (item) farm.growHours = item.growHours;
+            farm.plantedAt = Date.now();
+            farm.alerted = false;
+            farm.acknowledged = false;
+            addHistoryLog(`Replanted ${farm.worldName} (${item ? item.name : farm.itemId}, ${farm.growHours}h cycle).`);
+            persistAll();
+            renderFarmTimersList();
+            showToast(`Restarted growth timer for ${farm.worldName}!`);
+          });
+        });
+
+        grid.querySelectorAll("[data-delete-farm]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-delete-farm");
+            state.farms = state.farms.filter((f) => f.id !== id);
+            persistAll();
+            renderFarmTimersList();
+            showToast("Removed farm world timer.", "warn");
+          });
+        });
+
+        tickFarmCountdowns(nowMs);
+      }
+
+      function handleAddFarmWorld(e) {
+        e.preventDefault();
+        const worldNameRaw = document.getElementById("farmWorldNameInput").value.trim().toUpperCase();
+        const itemId = document.getElementById("farmItemSelect").value;
+        const plantedInputVal = document.getElementById("farmPlantedAtInput").value;
+        const seedCount = Math.max(1, parseInt(document.getElementById("farmSeedCountInput").value, 10) || 200);
+
+        if (!worldNameRaw) {
+          showToast("Please enter a farm world name.", "err");
+          return;
+        }
+
+        const item = state.items.find((i) => i.id === itemId) || state.items[0];
+        const plantedDate = plantedInputVal ? new Date(plantedInputVal) : new Date();
+        const plantedAtMs = isNaN(plantedDate.getTime()) ? Date.now() : plantedDate.getTime();
+        const growHours = Number(item.growHours) || 48;
+        const totalMs = growHours * 3600 * 1000;
+        const alreadyReady = (Date.now() - plantedAtMs) >= totalMs;
+
+        const newFarm = {
+          id: "farm_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          worldName: worldNameRaw,
+          itemId: item.id,
+          seedCount,
+          plantedAt: plantedAtMs,
+          growHours,
+          alerted: alreadyReady,
+          acknowledged: false
+        };
+
+        state.farms.unshift(newFarm);
+        addHistoryLog(`Added farm world ${worldNameRaw} (${item.name}, ${growHours}h growth timer).`);
+        persistAll();
+        document.getElementById("farmWorldNameInput").value = "";
+        document.getElementById("farmPlantedAtInput").value = toDatetimeLocalValue(new Date());
+        renderFarmTimersList();
+        showToast(`Tracking ${worldNameRaw} (${item.name})!`);
+      }
+
+      /* =========================================================================
+         7. PIXEL SPRITE ICON GENERATOR (OFFLINE SVG)
       ========================================================================= */
       function buildItemSpriteSvg(item) {
         const p = item.colorPrimary || "#4dabf7";
@@ -2140,7 +2655,7 @@
       }
 
       /* =========================================================================
-         7. CATALOG FILTERING, SORTING & RENDERING
+         8. CATALOG FILTERING, SORTING & RENDERING
       ========================================================================= */
       function getFilteredAndSortedItems() {
         const q = state.searchQuery.trim().toLowerCase();
@@ -2240,6 +2755,7 @@
                 <div class="item-badges">
                   <span class="badge badge-rarity">Rarity ${item.rarity}</span>
                   <span class="badge badge-hits">${item.hits} Hits</span>
+                  <span class="badge badge-grow">${item.growHours}h Grow</span>
                   ${lowStock ? `<span class="badge badge-low">LOW STOCK</span>` : ""}
                 </div>
               </div>
@@ -2279,6 +2795,7 @@
                 <label>Block Rate Mode</label>
                 <select data-field="blockRateMode" data-id="${item.id}">
                   <option value="per_wl" ${item.blockRateMode === "per_wl" ? "selected" : ""}>Blocks per 1 WL</option>
+                  <option value="per_dl" ${item.blockRateMode === "per_dl" ? "selected" : ""}>Blocks per 1 DL</option>
                   <option value="wl_each" ${item.blockRateMode === "wl_each" ? "selected" : ""}>WLs per Block</option>
                 </select>
               </div>
@@ -2291,6 +2808,7 @@
                 <label>Seed Rate Mode</label>
                 <select data-field="seedRateMode" data-id="${item.id}">
                   <option value="per_wl" ${item.seedRateMode === "per_wl" ? "selected" : ""}>Seeds per 1 WL</option>
+                  <option value="per_dl" ${item.seedRateMode === "per_dl" ? "selected" : ""}>Seeds per 1 DL</option>
                   <option value="wl_each" ${item.seedRateMode === "wl_each" ? "selected" : ""}>WLs per Seed</option>
                 </select>
               </div>
@@ -2304,8 +2822,8 @@
                 <input type="number" step="1" min="0" data-field="blockStock" data-id="${item.id}" value="${item.blockStock}" />
               </div>
               <div>
-                <label>Seed Stock Qty</label>
-                <input type="number" step="1" min="0" data-field="seedStock" data-id="${item.id}" value="${item.seedStock}" />
+                <label>Grow Time (Hours)</label>
+                <input type="number" step="1" min="1" data-field="growHours" data-id="${item.id}" value="${item.growHours}" />
               </div>
             </div>
           </div>
@@ -2328,33 +2846,33 @@
             const item = state.items.find((x) => x.id === id);
             if (!item) return;
 
-            const oldSummary = `${formatRateDisplay(item.blockRateMode, item.blockRateValue)} | ${formatRateDisplay(item.seedRateMode, item.seedRateValue)} | Stock ${item.blockStock}B/${item.seedStock}S`;
-
             if (field === "blockRateMode" || field === "seedRateMode") {
               item[field] = e.target.value;
             } else if (field === "blockStock" || field === "seedStock") {
               item[field] = Math.max(0, parseInt(e.target.value, 10) || 0);
+            } else if (field === "growHours") {
+              item[field] = Math.max(1, parseFloat(e.target.value) || 24);
             } else {
               const parsed = parseFloat(e.target.value);
               item[field] = parsed > 0 ? parsed : 1;
             }
 
             item.lastUpdated = formatShortTimestamp();
-            const newSummary = `${formatRateDisplay(item.blockRateMode, item.blockRateValue)} | ${formatRateDisplay(item.seedRateMode, item.seedRateValue)} | Stock ${item.blockStock}B/${item.seedStock}S`;
-            addHistoryLog(`${item.name}: updated (${oldSummary} → ${newSummary})`);
+            addHistoryLog(`${item.name}: updated ${field} to ${item[field]}.`);
 
             persistAll();
             renderCatalog();
             populateAllItemDropdowns();
+            renderFarmTimersList();
             recalculateAllTools();
             generateTradeBoard();
-            showToast(`Saved ${item.name} custom rate & stock to local storage.`);
+            showToast(`Saved ${item.name} settings to local storage.`);
           });
         });
       }
 
       /* =========================================================================
-         8. TRADE BOARD GENERATOR
+         9. TRADE BOARD GENERATOR
       ========================================================================= */
       function generateTradeBoard() {
         const format = state.tradeFormat;
@@ -2380,11 +2898,11 @@
 
         const midLines = items
           .filter((i) => i.category === "Mid Rarity")
-          .map((i) => `• ${i.name} (R${i.rarity}) — Blocks: ${formatRateDisplay(i.blockRateMode, i.blockRateValue)} | Seeds: ${formatRateDisplay(i.seedRateMode, i.seedRateValue)} [Stock: ${i.blockStock}B / ${i.seedStock}S]`);
+          .map((i) => `• ${i.name} (R${i.rarity}, ${i.growHours}h) — Blocks: ${formatRateDisplay(i.blockRateMode, i.blockRateValue)} | Seeds: ${formatRateDisplay(i.seedRateMode, i.seedRateValue)} [Stock: ${i.blockStock}B / ${i.seedStock}S]`);
 
         const highLines = items
           .filter((i) => i.category === "High Rarity")
-          .map((i) => `• ${i.name} (R${i.rarity}) — Blocks: ${formatRateDisplay(i.blockRateMode, i.blockRateValue)} | Seeds: ${formatRateDisplay(i.seedRateMode, i.seedRateValue)} [Stock: ${i.blockStock}B / ${i.seedStock}S]`);
+          .map((i) => `• ${i.name} (R${i.rarity}, ${i.growHours}h) — Blocks: ${formatRateDisplay(i.blockRateMode, i.blockRateValue)} | Seeds: ${formatRateDisplay(i.seedRateMode, i.seedRateValue)} [Stock: ${i.blockStock}B / ${i.seedStock}S]`);
 
         const lines = ["**GROWTOPIA FARMABLE SHOP PRICE LIST**"];
         if (midLines.length) lines.push("\n__Mid Rarity Farmables:__", ...midLines);
@@ -2393,17 +2911,17 @@
       }
 
       /* =========================================================================
-         9. CALCULATORS & ESTIMATORS
+         10. CALCULATORS & ESTIMATORS
       ========================================================================= */
       function populateAllItemDropdowns() {
         const midGroup = state.items
           .filter((i) => i.category === "Mid Rarity")
-          .map((i) => `<option value="${i.id}">${escapeHtml(i.name)} (Rarity ${i.rarity} | ${i.hits} Hits)</option>`)
+          .map((i) => `<option value="${i.id}">${escapeHtml(i.name)} (Rarity ${i.rarity} | ${i.growHours}h)</option>`)
           .join("");
 
         const highGroup = state.items
           .filter((i) => i.category === "High Rarity")
-          .map((i) => `<option value="${i.id}">${escapeHtml(i.name)} (Rarity ${i.rarity} | ${i.hits} Hits)</option>`)
+          .map((i) => `<option value="${i.id}">${escapeHtml(i.name)} (Rarity ${i.rarity} | ${i.growHours}h)</option>`)
           .join("");
 
         const optionsHtml = `<optgroup label="Mid Rarity">${midGroup}</optgroup><optgroup label="High Rarity">${highGroup}</optgroup>`;
@@ -2416,6 +2934,11 @@
         const prevPosVal = posSelect.value || state.selectedItemId;
         posSelect.innerHTML = optionsHtml;
         posSelect.value = prevPosVal;
+
+        const farmSelect = document.getElementById("farmItemSelect");
+        const prevFarmVal = farmSelect.value || state.selectedItemId;
+        farmSelect.innerHTML = optionsHtml;
+        farmSelect.value = prevFarmVal;
       }
 
       function selectItemForCalculators(itemId, notify = false) {
@@ -2541,7 +3064,7 @@
       }
 
       /* =========================================================================
-         10. FARMABLE POS, SALES LEDGER & SALES GRAPH (DAY/WEEK/MONTH/YEAR)
+         11. FARMABLE POS, EDITABLE SELL RATE MODE, LEDGER & GRAPH
       ========================================================================= */
       function syncPosRateWithSelectedItem() {
         const itemId = document.getElementById("posItemSelect").value;
@@ -2550,7 +3073,6 @@
         document.getElementById("posRateMode").value = item.blockRateMode;
         document.getElementById("posRateValue").value = item.blockRateValue;
 
-        // Estimate default seed spend from item seed rate if 200 seeds planted
         const estSeedCost = 200 * getUnitWlPrice(item.seedRateMode, item.seedRateValue);
         document.getElementById("posSeedsSpentWls").value = estSeedCost > 0 ? estSeedCost.toFixed(2) : "0";
         updatePosPreview();
@@ -2578,6 +3100,7 @@
         document.getElementById("posPreviewRevenue").textContent = `${calc.earnedWls.toFixed(2)} WLs`;
         document.getElementById("posPreviewRevenueLocks").textContent = `Lock Breakdown: ${revLocks.text}`;
         document.getElementById("posPreviewHarvestVsSold").textContent = `${calc.harvested.toLocaleString()} harvested / ${calc.sold.toLocaleString()} sold`;
+        document.getElementById("posPreviewRateText").textContent = formatRateDisplay(calc.rateMode, calc.rateVal);
         document.getElementById("posPreviewSeedSpend").textContent = `${calc.seedSpendWls.toFixed(2)} WLs`;
 
         const netEl = document.getElementById("posPreviewNet");
@@ -2617,11 +3140,10 @@
         };
 
         state.sales.unshift(record);
-        // Deduct sold blocks from item stock if available
         item.blockStock = Math.max(0, item.blockStock - calc.sold);
         item.lastUpdated = formatShortTimestamp();
 
-        addHistoryLog(`POS Sale: sold ${calc.sold} ${item.name} blocks for ${calc.earnedWls.toFixed(2)} WLs (Seed cost: ${calc.seedSpendWls.toFixed(2)} WLs, Net: ${calc.netProfitWls >= 0 ? "+" : ""}${calc.netProfitWls.toFixed(2)} WLs).`);
+        addHistoryLog(`POS Sale: sold ${calc.sold} ${item.name} blocks @ ${formatRateDisplay(calc.rateMode, calc.rateVal)} = ${calc.earnedWls.toFixed(2)} WLs (Seed: ${calc.seedSpendWls.toFixed(2)} WLs).`);
         persistAll();
 
         document.getElementById("posBuyerNote").value = "";
@@ -2693,7 +3215,7 @@
         if (!state.sales.length) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="10" style="text-align:center; color:var(--text-muted); padding:20px;">
+              <td colspan="11" style="text-align:center; color:var(--text-muted); padding:20px;">
                 No sales recorded yet. Use the POS form above to log a farmable sale.
               </td>
             </tr>
@@ -2707,16 +3229,23 @@
             const netClass = net >= 0 ? "profit-pos" : "profit-neg";
             const sign = net >= 0 ? "+" : "-";
             return `
-              <tr>
-                <td>${escapeHtml(s.date)}</td>
+              <tr data-sale-row="${s.id}">
+                <td><input type="date" class="table-inline-input" data-sale-field="date" data-sale-id="${s.id}" value="${escapeHtml(s.date)}" /></td>
                 <td><strong>${escapeHtml(s.itemName)}</strong></td>
-                <td>${Number(s.harvestedBlocks).toLocaleString()}</td>
-                <td><strong>${Number(s.soldBlocks).toLocaleString()}</strong></td>
-                <td>${escapeHtml(formatRateDisplay(s.rateMode, s.rateValue))}</td>
+                <td><input type="number" min="0" step="1" class="table-inline-input" data-sale-field="harvestedBlocks" data-sale-id="${s.id}" value="${Number(s.harvestedBlocks)}" /></td>
+                <td><input type="number" min="1" step="1" class="table-inline-input" data-sale-field="soldBlocks" data-sale-id="${s.id}" value="${Number(s.soldBlocks)}" /></td>
+                <td>
+                  <select class="table-inline-select" data-sale-field="rateMode" data-sale-id="${s.id}">
+                    <option value="per_wl" ${s.rateMode === "per_wl" ? "selected" : ""}>Blocks / 1 WL</option>
+                    <option value="per_dl" ${s.rateMode === "per_dl" ? "selected" : ""}>Blocks / 1 DL</option>
+                    <option value="wl_each" ${s.rateMode === "wl_each" ? "selected" : ""}>WLs / Block</option>
+                  </select>
+                </td>
+                <td><input type="number" min="0.0001" step="any" class="table-inline-input" data-sale-field="rateValue" data-sale-id="${s.id}" value="${Number(s.rateValue)}" /></td>
                 <td style="color:var(--text-gold); font-family:var(--font-pixel); font-weight:700;">${Number(s.earnedWls).toFixed(2)} WLs</td>
-                <td style="color:var(--text-cyan); font-family:var(--font-pixel);">${Number(s.seedSpendWls).toFixed(2)} WLs</td>
+                <td><input type="number" min="0" step="any" class="table-inline-input" data-sale-field="seedSpendWls" data-sale-id="${s.id}" value="${Number(s.seedSpendWls)}" /></td>
                 <td class="${netClass}" style="font-family:var(--font-pixel); font-weight:700;">${sign}${Math.abs(net).toFixed(2)} WLs</td>
-                <td>${escapeHtml(s.note || "-")}</td>
+                <td><input type="text" class="table-inline-input" data-sale-field="note" data-sale-id="${s.id}" value="${escapeHtml(s.note || "")}" /></td>
                 <td>
                   <button type="button" class="btn btn-danger btn-sm" data-delete-sale="${s.id}" style="padding:4px 8px; font-size:0.74rem;">Delete</button>
                 </td>
@@ -2724,6 +3253,36 @@
             `;
           })
           .join("");
+
+        tbody.querySelectorAll("[data-sale-field]").forEach((inputEl) => {
+          inputEl.addEventListener("change", (e) => {
+            const saleId = e.target.getAttribute("data-sale-id");
+            const field = e.target.getAttribute("data-sale-field");
+            const sale = state.sales.find((x) => x.id === saleId);
+            if (!sale) return;
+
+            if (field === "date" || field === "note") {
+              sale[field] = e.target.value;
+            } else if (field === "rateMode") {
+              sale.rateMode = e.target.value;
+            } else if (field === "harvestedBlocks" || field === "soldBlocks") {
+              sale[field] = Math.max(0, parseInt(e.target.value, 10) || 0);
+            } else if (field === "rateValue") {
+              const parsed = parseFloat(e.target.value);
+              sale.rateValue = parsed > 0 ? parsed : 1;
+            } else if (field === "seedSpendWls") {
+              sale.seedSpendWls = Math.max(0, parseFloat(e.target.value) || 0);
+            }
+
+            sale.earnedWls = Number(sale.soldBlocks) * getUnitWlPrice(sale.rateMode, sale.rateValue);
+            sale.netProfitWls = sale.earnedWls - Number(sale.seedSpendWls);
+
+            addHistoryLog(`Updated sale (${sale.itemName} on ${sale.date}): mode=${sale.rateMode}, rate=${sale.rateValue}, earned=${sale.earnedWls.toFixed(2)} WLs.`);
+            persistAll();
+            renderSalesDashboard();
+            showToast(`Updated ${sale.itemName} sale rate & totals.`);
+          });
+        });
 
         tbody.querySelectorAll("[data-delete-sale]").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -2745,9 +3304,7 @@
 
         ctx.clearRect(0, 0, w, h);
 
-        // Aggregate sales by selected granularity (day, week, month, year)
         const buckets = new Map();
-        // Process in chronological order for chart
         const ordered = [...state.sales].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
 
         ordered.forEach((sale) => {
@@ -2762,7 +3319,6 @@
 
         const series = Array.from(buckets.values());
 
-        // Legend
         ctx.font = "bold 12px 'Courier New', monospace";
         ctx.fillStyle = "#ffd464";
         ctx.fillRect(w - 270, 12, 12, 12);
@@ -2796,7 +3352,6 @@
           ...series.map((d) => Math.max(d.salesWls, d.spendWls))
         ) * 1.15;
 
-        // Horizontal grid lines & Y-axis labels
         ctx.strokeStyle = "rgba(255,255,255,0.1)";
         ctx.lineWidth = 1;
         ctx.font = "11px 'Courier New', monospace";
@@ -2814,7 +3369,6 @@
           ctx.fillText(`${val} WL`, padLeft - 8, y + 4);
         }
 
-        // Bars
         const groupWidth = plotW / series.length;
         const barWidth = Math.min(34, Math.max(10, groupWidth * 0.34));
         ctx.textAlign = "center";
@@ -2822,28 +3376,24 @@
         series.forEach((d, idx) => {
           const centerX = padLeft + groupWidth * idx + groupWidth / 2;
 
-          // Sales bar
           const salesH = (d.salesWls / maxVal) * plotH;
           const salesX = centerX - barWidth - 2;
           const salesY = padTop + plotH - salesH;
           ctx.fillStyle = "#f5b935";
           ctx.fillRect(salesX, salesY, barWidth, salesH);
 
-          // Seed spend bar
           const spendH = (d.spendWls / maxVal) * plotH;
           const spendX = centerX + 2;
           const spendY = padTop + plotH - spendH;
           ctx.fillStyle = "#22d3ee";
           ctx.fillRect(spendX, spendY, barWidth, spendH);
 
-          // Value label above sales bar
           if (d.salesWls > 0) {
             ctx.fillStyle = "#ffd464";
             ctx.font = "bold 10px 'Courier New', monospace";
             ctx.fillText(d.salesWls.toFixed(0), salesX + barWidth / 2, Math.max(padTop + 10, salesY - 4));
           }
 
-          // X-axis label
           ctx.fillStyle = "#e2ecff";
           ctx.font = "11px 'Courier New', monospace";
           ctx.fillText(d.label, centerX, h - 16);
@@ -2853,7 +3403,7 @@
       }
 
       /* =========================================================================
-         11. GATE AUTHENTICATION, SESSION PERSISTENCE & BACKUP CONTROLS
+         12. GATE AUTHENTICATION, SESSION PERSISTENCE & BACKUP CONTROLS
       ========================================================================= */
       function setAuthenticated(active, saveSession = true) {
         state.isAuthenticated = active;
@@ -2868,8 +3418,11 @@
 
         if (active) {
           document.getElementById("lowStockThresholdInput").value = state.settings.lowStockThreshold;
+          document.getElementById("harvestSoundToggle").checked = Boolean(state.settings.harvestChimeEnabled);
+          document.getElementById("farmPlantedAtInput").value = toDatetimeLocalValue(new Date());
           renderHistoryLog();
           populateAllItemDropdowns();
+          renderFarmTimersList();
           renderCatalog();
           generateTradeBoard();
           recalculateAllTools();
@@ -2881,7 +3434,7 @@
       function renderHistoryLog() {
         const container = document.getElementById("priceHistoryList");
         if (!state.history.length) {
-          container.innerHTML = `<div class="history-entry">No rate modifications recorded yet.</div>`;
+          container.innerHTML = `<div class="history-entry">No modifications recorded yet.</div>`;
           return;
         }
         container.innerHTML = state.history
@@ -2941,6 +3494,7 @@
           exportedAt: new Date().toISOString(),
           settings: state.settings,
           items: state.items,
+          farms: state.farms,
           sales: state.sales,
           history: state.history
         };
@@ -2965,17 +3519,20 @@
             if (!data || !Array.isArray(data.items) || data.items.length === 0) {
               throw new Error("Invalid backup structure.");
             }
-            state.items = data.items;
+            state.items = data.items.map((it) => Object.assign({ growHours: 48 }, it));
             if (Array.isArray(data.sales)) state.sales = data.sales;
-            if (data.settings && typeof data.settings.lowStockThreshold === "number") {
-              state.settings.lowStockThreshold = data.settings.lowStockThreshold;
+            if (Array.isArray(data.farms)) state.farms = data.farms;
+            if (data.settings && typeof data.settings === "object") {
+              state.settings = Object.assign({ lowStockThreshold: 200, harvestChimeEnabled: true }, data.settings);
               document.getElementById("lowStockThresholdInput").value = state.settings.lowStockThreshold;
+              document.getElementById("harvestSoundToggle").checked = Boolean(state.settings.harvestChimeEnabled);
             }
             if (Array.isArray(data.history)) state.history = data.history;
 
             addHistoryLog("Imported backup JSON configuration.");
             persistAll();
             populateAllItemDropdowns();
+            renderFarmTimersList();
             renderCatalog();
             recalculateAllTools();
             generateTradeBoard();
@@ -2989,7 +3546,7 @@
       }
 
       /* =========================================================================
-         12. EVENT BINDINGS & BOOTSTRAP
+         13. EVENT BINDINGS & BOOTSTRAP
       ========================================================================= */
       function bindEvents() {
         document.getElementById("gateLoginForm").addEventListener("submit", handleGateLogin);
@@ -3012,14 +3569,42 @@
             });
             if (targetTab === "posTab") {
               renderSalesDashboard();
+            } else {
+              renderFarmTimersList();
             }
           });
+        });
+
+        // Tree Growth Timers & Alerts
+        document.getElementById("addFarmWorldForm").addEventListener("submit", handleAddFarmWorld);
+        document.getElementById("harvestSoundToggle").addEventListener("change", (e) => {
+          state.settings.harvestChimeEnabled = e.target.checked;
+          persistAll();
+          showToast(e.target.checked ? "Ready-to-harvest chime enabled." : "Ready-to-harvest chime muted.");
+        });
+        document.getElementById("testChimeBtn").addEventListener("click", () => {
+          playHarvestChime();
+          showToast("Played harvest alert chime.");
+        });
+        document.getElementById("ackReadyBannerBtn").addEventListener("click", () => {
+          state.farms.forEach((f) => {
+            const tot = Math.max(1, Number(f.growHours) || 24) * 3600 * 1000;
+            if ((Date.now() - Number(f.plantedAt)) >= tot) {
+              f.acknowledged = true;
+            }
+          });
+          persistAll();
+          tickFarmCountdowns();
+        });
+        document.getElementById("headerReadyAlertBtn").addEventListener("click", () => {
+          document.querySelector('[data-tab="hubTab"]').click();
+          document.getElementById("treeGrowthSection").scrollIntoView({ behavior: "smooth" });
         });
 
         // Admin Controls
         document.getElementById("saveAllBtn").addEventListener("click", () => {
           persistAll();
-          showToast("All custom rates, stock, sales & settings saved to local storage!");
+          showToast("All custom rates, timers, stock, sales & settings saved to local storage!");
         });
 
         document.getElementById("updateThresholdBtn").addEventListener("click", () => {
@@ -3048,7 +3633,7 @@
           state.history = [];
           persistAll();
           renderHistoryLog();
-          showToast("Price history log cleared.", "warn");
+          showToast("Activity log cleared.", "warn");
         });
 
         document.getElementById("exportBackupBtn").addEventListener("click", exportBackupJson);
@@ -3067,6 +3652,7 @@
           addHistoryLog("Reset all farmables & settings to factory defaults.");
           persistAll();
           populateAllItemDropdowns();
+          renderFarmTimersList();
           renderCatalog();
           recalculateAllTools();
           generateTradeBoard();
